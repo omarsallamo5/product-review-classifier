@@ -1,0 +1,19 @@
+# data (downloadable / regenerable - never commit)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+models/*.joblib
+
+# python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/

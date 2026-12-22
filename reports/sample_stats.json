@@ -1,0 +1,32 @@
+{
+  "sample_file": "/workspace/product-review-classifier/data/processed/model_sample.csv.gz",
+  "rows": 149720,
+  "per_split": {
+    "train": 119849,
+    "val": 15001,
+    "test": 14870
+  },
+  "per_split_class": {
+    "Negative": {
+      "test": 2206,
+      "train": 17391,
+      "val": 2232
+    },
+    "Neutral": {
+      "test": 1123,
+      "train": 9099,
+      "val": 1139
+    },
+    "Positive": {
+      "test": 11541,
+      "train": 93359,
+      "val": 11630
+    }
+  },
+  "class_share_pct": {
+    "Positive": 77.83,
+    "Negative": 14.58,
+    "Neutral": 7.59
+  },
+  "share_of_cleaned_corpus_pct": 38.1
+}

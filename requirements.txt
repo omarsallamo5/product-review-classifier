@@ -1,0 +1,9 @@
+# Pinned on the machine the results were produced on (Python 3.10.12, Linux x86_64).
+# Install with:  pip install -r requirements.txt
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.6.0
+matplotlib==3.10.9
+lightgbm==4.7.0

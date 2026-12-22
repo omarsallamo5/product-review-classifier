@@ -1,0 +1,21 @@
+params,mean_test_score,std_test_score,rank_test_score,mean_fit_time,model
+"{'clf__C': 0.1, 'pre__tfidf__ngram_range': (1, 1)}",0.702341321166759,0.0037349242762309445,4,3.0784854888916016,SVM
+"{'clf__C': 0.1, 'pre__tfidf__ngram_range': (1, 2)}",0.7220132949862568,0.002230337882953466,1,40.66525077819824,SVM
+"{'clf__C': 0.5, 'pre__tfidf__ngram_range': (1, 1)}",0.6908864981732883,0.0022415468754670093,6,3.853264649709066,SVM
+"{'clf__C': 0.5, 'pre__tfidf__ngram_range': (1, 2)}",0.7157350729313213,0.0008364953013207506,2,34.05362399419149,SVM
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 1)}",0.6792007218294603,0.0023394355513815697,7,3.774367173512777,SVM
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 2)}",0.7086196240261348,0.000829667134005254,3,32.53954919179281,SVM
+"{'clf__C': 2.0, 'pre__tfidf__ngram_range': (1, 1)}",0.6656644182531836,0.0012822761400054564,8,4.052949666976929,SVM
+"{'clf__C': 2.0, 'pre__tfidf__ngram_range': (1, 2)}",0.6986567078561531,0.0022325289305975067,5,30.195643822352093,SVM
+"{'clf__C': 0.3, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': None}",0.7013985133356192,0.004342988581087611,5,3.459700028101603,Logistic Regression
+"{'clf__C': 0.3, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': 'english'}",0.6784160858785774,0.005107834647600168,10,2.849722703297933,Logistic Regression
+"{'clf__C': 0.3, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': None}",0.714539501841933,0.003414359330055032,3,7.554365714391072,Logistic Regression
+"{'clf__C': 0.3, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': 'english'}",0.6837661722095483,0.004334508925965802,8,6.442829449971517,Logistic Regression
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': None}",0.7020993674268436,0.002620108545669335,4,4.235484917958577,Logistic Regression
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': 'english'}",0.6763845623751283,0.0053522856552720615,11,3.6209584871927896,Logistic Regression
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': None}",0.7230224838203645,0.0029743610237966643,1,8.885629415512085,Logistic Regression
+"{'clf__C': 1.0, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': 'english'}",0.6856193010020047,0.005683538815646395,7,7.427925189336141,Logistic Regression
+"{'clf__C': 3.0, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': None}",0.6916229652203153,0.0028492692633342,6,5.793438752492269,Logistic Regression
+"{'clf__C': 3.0, 'pre__tfidf__ngram_range': (1, 1), 'pre__tfidf__stop_words': 'english'}",0.6670749507862705,0.0054021450978753395,12,4.515771468480428,Logistic Regression
+"{'clf__C': 3.0, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': None}",0.7204657506919535,0.0017079628073795269,2,12.574390172958374,Logistic Regression
+"{'clf__C': 3.0, 'pre__tfidf__ngram_range': (1, 2), 'pre__tfidf__stop_words': 'english'}",0.6809298119056337,0.005622542308356574,9,9.258812030156454,Logistic Regression

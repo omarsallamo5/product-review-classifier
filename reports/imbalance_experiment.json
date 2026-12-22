@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "strategy": "no weighting",
+      "accuracy": 0.8778749159381305,
+      "f1_macro": 0.6599665726863573,
+      "recall_negative": 0.700815956482321,
+      "recall_neutral": 0.20747996438112198,
+      "recall_positive": 0.976951737284464,
+      "train_seconds": 53.1
+    },
+    {
+      "strategy": "class weights (balanced)",
+      "accuracy": 0.8355077336919973,
+      "f1_macro": 0.686758678020626,
+      "recall_negative": 0.7674524025385313,
+      "recall_neutral": 0.5734639358860196,
+      "recall_positive": 0.8740143835022962,
+      "train_seconds": 53.5
+    },
+    {
+      "strategy": "undersampling majority",
+      "accuracy": 0.7832548755884331,
+      "f1_macro": 0.6487156935697723,
+      "recall_negative": 0.7316409791477788,
+      "recall_neutral": 0.661620658949243,
+      "recall_positive": 0.8049562429598821,
+      "train_seconds": 11.6
+    }
+  ],
+  "rows_used": {
+    "full_train": 119849,
+    "undersampled": 27297
+  }
+}

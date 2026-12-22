@@ -1,0 +1,59 @@
+{
+  "parsing": {
+    "raw_records": 568454,
+    "malformed_blocks": 0
+  },
+  "missing_values": {
+    "empty_text": 0,
+    "empty_summary": 0,
+    "missing_score": 0,
+    "missing_user_id": 0,
+    "missing_time": 0,
+    "helpfulness_num_gt_den": 2
+  },
+  "dropped_invalid_score_or_time": 0,
+  "dropped_exact_duplicates": 1309,
+  "dropped_too_short": 0,
+  "dropped_duplicate_text_across_products": 174029,
+  "dropped_non_english": 87,
+  "rows_over_char_cap": 100,
+  "raw_html_markup": 142292,
+  "raw_html_entities": 166,
+  "outliers": {
+    "char_length_q1": 179.0,
+    "median": 299.0,
+    "char_length_q3": 516.0,
+    "iqr": 337.0,
+    "iqr_upper_fence": 1021.5,
+    "p999_chars": 3986.0,
+    "cap_applied_chars": 6000,
+    "rows_over_cap_dropped": 100
+  },
+  "target": {
+    "rows_after_cleaning": 392929,
+    "class_counts": {
+      "Negative": 56957,
+      "Neutral": 29704,
+      "Positive": 306268
+    },
+    "class_share_pct": {
+      "Negative": 14.5,
+      "Neutral": 7.56,
+      "Positive": 77.94
+    },
+    "imbalance_ratio_majority_to_minority": 10.31,
+    "score_histogram": {
+      "1": 36189,
+      "2": 20768,
+      "3": 29704,
+      "4": 55943,
+      "5": 250325
+    },
+    "date_range": [
+      "1999-10-08",
+      "2012-10-26"
+    ],
+    "mean_words": 79.3,
+    "median_words": 56.0
+  }
+}

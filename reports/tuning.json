@@ -1,0 +1,130 @@
+[
+  {
+    "model": "SVM",
+    "best_params": {
+      "clf__C": "0.1",
+      "pre__tfidf__ngram_range": "(1, 2)"
+    },
+    "best_cv_f1_macro": 0.7220132949862568,
+    "cv_f1_macro_std": 0.002230337882953466,
+    "n_combinations": 8,
+    "n_fits": 24,
+    "tuning_seconds": 551.5,
+    "refit_seconds": 39.7,
+    "val_f1_macro": 0.7013489823567859,
+    "test": {
+      "model": "SVM",
+      "accuracy": 0.8697377269670478,
+      "balanced_accuracy": 0.6993102856376968,
+      "precision_macro": 0.6966092787741095,
+      "recall_macro": 0.6993102856376968,
+      "f1_macro": 0.6979269193255315,
+      "f1_weighted": 0.8698162748745624,
+      "roc_auc_ovr_macro": 0.9252176817499178,
+      "cohen_kappa": 0.6491607313287242,
+      "per_class": {
+        "Negative": {
+          "precision": 0.7354638260097648,
+          "recall": 0.7511332728921124,
+          "f1": 0.7432159677057636,
+          "support": 2206
+        },
+        "Neutral": {
+          "precision": 0.4144144144144144,
+          "recall": 0.40961709706144256,
+          "f1": 0.41200179131213616,
+          "support": 1123
+        },
+        "Positive": {
+          "precision": 0.939949595898149,
+          "recall": 0.9371804869595356,
+          "f1": 0.9385629989586949,
+          "support": 11541
+        }
+      },
+      "confusion_matrix": [
+        [
+          1657,
+          249,
+          300
+        ],
+        [
+          272,
+          460,
+          391
+        ],
+        [
+          324,
+          401,
+          10816
+        ]
+      ],
+      "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.7355    0.7511    0.7432      2206\n     Neutral     0.4144    0.4096    0.4120      1123\n    Positive     0.9399    0.9372    0.9386     11541\n\n    accuracy                         0.8697     14870\n   macro avg     0.6966    0.6993    0.6979     14870\nweighted avg     0.8699    0.8697    0.8698     14870\n"
+    }
+  },
+  {
+    "model": "Logistic Regression",
+    "best_params": {
+      "clf__C": "1.0",
+      "pre__tfidf__ngram_range": "(1, 2)",
+      "pre__tfidf__stop_words": "None"
+    },
+    "best_cv_f1_macro": 0.7230224838203645,
+    "cv_f1_macro_std": 0.0029743610237966643,
+    "n_combinations": 12,
+    "n_fits": 36,
+    "tuning_seconds": 291.1,
+    "refit_seconds": 53.4,
+    "val_f1_macro": 0.6821920639875647,
+    "test": {
+      "model": "Logistic Regression",
+      "accuracy": 0.8355077336919973,
+      "balanced_accuracy": 0.7383102406422823,
+      "precision_macro": 0.660698407268042,
+      "recall_macro": 0.7383102406422823,
+      "f1_macro": 0.686758678020626,
+      "f1_weighted": 0.8514255613502403,
+      "roc_auc_ovr_macro": 0.9209864965656186,
+      "cohen_kappa": 0.608751353521969,
+      "log_loss": 0.4398263773670223,
+      "per_class": {
+        "Negative": {
+          "precision": 0.6896130346232179,
+          "recall": 0.7674524025385313,
+          "f1": 0.7264535507401845,
+          "support": 2206
+        },
+        "Neutral": {
+          "precision": 0.3265720081135903,
+          "recall": 0.5734639358860196,
+          "f1": 0.4161550888529887,
+          "support": 1123
+        },
+        "Positive": {
+          "precision": 0.9659101790673178,
+          "recall": 0.8740143835022962,
+          "f1": 0.9176673944687045,
+          "support": 11541
+        }
+      },
+      "confusion_matrix": [
+        [
+          1693,
+          366,
+          147
+        ],
+        [
+          270,
+          644,
+          209
+        ],
+        [
+          492,
+          962,
+          10087
+        ]
+      ],
+      "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.6896    0.7675    0.7265      2206\n     Neutral     0.3266    0.5735    0.4162      1123\n    Positive     0.9659    0.8740    0.9177     11541\n\n    accuracy                         0.8355     14870\n   macro avg     0.6607    0.7383    0.6868     14870\nweighted avg     0.8766    0.8355    0.8514     14870\n"
+    }
+  }
+]
