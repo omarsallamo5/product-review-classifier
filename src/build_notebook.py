@@ -192,10 +192,17 @@ table.round(4).reset_index(drop=True)"""),
 
 (MD, """## 5. GridSearchCV tuning
 
-Each model's hyper-parameters were searched with 3-fold `GridSearchCV` on a
-stratified 35,000-review subset of the training split, scored on **macro-F1**,
-then the best pipeline was refit on the full 120,000-review training split.
-The subset is a compute-budget decision and it is stated in the report.
+Two models were tuned: **Logistic Regression** and **SVM**. Their
+hyper-parameters were searched with 3-fold `GridSearchCV` on a stratified
+35,765-review subset of the training split, scored on **macro-F1**, then the
+best pipeline was refit on the full 119,849-review training split.
+
+The other nine models were **not** tuned: they are trained and evaluated with
+their default settings, which is why their tuned columns in the table above are
+empty. That is a compute-budget decision on a single-CPU machine, and it is
+stated here rather than implied otherwise. `src/tune.py` holds grids for eight
+more models, so the scope can be widened by running them, but this notebook
+reports only what was actually run.
 """),
 (CODE, """tuning = json.loads((REPORTS / "tuning.json").read_text())
 rows = []

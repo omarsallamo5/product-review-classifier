@@ -391,6 +391,9 @@ def build_html() -> str:
 سلبي <span class="num">{neg:,}</span> (<span class="num">{neg_pct}%</span>)، محايد
 <span class="num">{neu:,}</span> (<span class="num">{neu_pct}%</span>). النسبة
 <span class="num">{ratio}:1</span>.</p>
+<p><b>ملاحظة مهمة:</b> <span class="en">Naive Bayes</span> و<span class="en">KNN</span> و
+<span class="en">MLP</span> مالهمش <span class="en">class_weight</span> أصلاً، فاتدربوا من غير أي
+موازنة، وده جزء من سبب إن <span class="en">macro-F1</span> بتاعهم واطي.</p>
 <p>الحل: <span class="en">class_weight='balanced'</span> جوه الموديلات اللي بتدعمه، وأوزان عينة
 متوازنة للموديلات اللي مش بتدعمه (<span class="en">Gradient Boosting</span>)، والقياس بـ
 <span class="en">macro</span> مش <span class="en">weighted</span>.</p>

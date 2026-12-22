@@ -1,0 +1,271 @@
+{
+  "sample_docs": 30000,
+  "eval_docs": 5000,
+  "tfidf_features": 15000,
+  "svd_components": 50,
+  "svd_variance_kept": 0.0750193250774197,
+  "chosen_k": 8,
+  "sweep": [
+    {
+      "k": 2,
+      "silhouette": 0.050338540685715916,
+      "davies_bouldin": 4.02363776156628,
+      "inertia": 28801.062808059574,
+      "smallest_cluster_pct": 19.426666666666666
+    },
+    {
+      "k": 3,
+      "silhouette": 0.03643012597837933,
+      "davies_bouldin": 3.825374215058186,
+      "inertia": 27957.390070056357,
+      "smallest_cluster_pct": 15.153333333333332
+    },
+    {
+      "k": 4,
+      "silhouette": 0.04463381170904604,
+      "davies_bouldin": 3.2679785205182057,
+      "inertia": 27195.51414105432,
+      "smallest_cluster_pct": 7.32
+    },
+    {
+      "k": 5,
+      "silhouette": 0.04859063046652116,
+      "davies_bouldin": 4.016405604118859,
+      "inertia": 26608.43393055999,
+      "smallest_cluster_pct": 7.23
+    },
+    {
+      "k": 6,
+      "silhouette": 0.05152112923714387,
+      "davies_bouldin": 3.4570887928261755,
+      "inertia": 26033.01329680224,
+      "smallest_cluster_pct": 0.6133333333333334
+    },
+    {
+      "k": 7,
+      "silhouette": 0.05535635344815682,
+      "davies_bouldin": 3.7073463712852406,
+      "inertia": 25625.980578620824,
+      "smallest_cluster_pct": 7.090000000000001
+    },
+    {
+      "k": 8,
+      "silhouette": 0.05642820944331957,
+      "davies_bouldin": 3.7567437289225443,
+      "inertia": 25292.69862108897,
+      "smallest_cluster_pct": 6.903333333333333
+    },
+    {
+      "k": 9,
+      "silhouette": 0.05857492982701324,
+      "davies_bouldin": 3.5481985073947278,
+      "inertia": 24972.25521688203,
+      "smallest_cluster_pct": 1.4933333333333334
+    },
+    {
+      "k": 10,
+      "silhouette": 0.0616263353211401,
+      "davies_bouldin": 3.233140236318196,
+      "inertia": 24409.59224501938,
+      "smallest_cluster_pct": 0.61
+    }
+  ],
+  "models": [
+    {
+      "model": "K-Means",
+      "clusters": 8,
+      "noise_pct": 0.0,
+      "seconds": 1.9,
+      "note": "k=8, fitted on 30k, scored on the 6k set",
+      "silhouette": 0.05860826491814006,
+      "davies_bouldin": 3.780953341565153,
+      "calinski_harabasz": 159.5866350116783
+    },
+    {
+      "model": "Agglomerative (Ward)",
+      "clusters": 8,
+      "noise_pct": 0.0,
+      "seconds": 1.2,
+      "note": "k=8, fitted on the 6k set",
+      "silhouette": 0.04381351790184878,
+      "davies_bouldin": 3.6117591153347517,
+      "calinski_harabasz": 136.24442392322334
+    },
+    {
+      "model": "DBSCAN",
+      "clusters": 1,
+      "noise_pct": 3.03,
+      "seconds": 0.3,
+      "note": "eps=0.96 (90th pct of k-distance), fitted on the 6k set",
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN
+    }
+  ],
+  "cluster_sizes": {
+    "0": 7386,
+    "1": 2071,
+    "2": 3042,
+    "3": 2631,
+    "4": 5357,
+    "5": 2732,
+    "6": 4671,
+    "7": 2110
+  },
+  "top_terms": {
+    "0": [
+      "taste",
+      "chocolate",
+      "sweet",
+      "snack",
+      "sugar",
+      "bars",
+      "cookies",
+      "bar",
+      "flavor",
+      "good",
+      "really",
+      "cereal"
+    ],
+    "1": [
+      "water",
+      "no",
+      "just",
+      "don",
+      "know",
+      "sugar",
+      "think",
+      "ingredients",
+      "way",
+      "did",
+      "little",
+      "want"
+    ],
+    "2": [
+      "product",
+      "great product",
+      "good product",
+      "great",
+      "love product",
+      "product not",
+      "product great",
+      "recommend product",
+      "product good",
+      "excellent product",
+      "excellent",
+      "arrived"
+    ],
+    "3": [
+      "dog",
+      "food",
+      "dogs",
+      "treats",
+      "cat",
+      "loves",
+      "cats",
+      "treat",
+      "dog food",
+      "eat",
+      "dogs love",
+      "vet"
+    ],
+    "4": [
+      "amazon",
+      "price",
+      "store",
+      "order",
+      "buy",
+      "box",
+      "shipping",
+      "ordered",
+      "arrived",
+      "local",
+      "grocery",
+      "candy"
+    ],
+    "5": [
+      "coffee",
+      "cup",
+      "roast",
+      "cup coffee",
+      "cups",
+      "strong",
+      "blend",
+      "bold",
+      "starbucks",
+      "keurig",
+      "coffees",
+      "pods"
+    ],
+    "6": [
+      "use",
+      "sauce",
+      "make",
+      "oil",
+      "easy",
+      "add",
+      "mix",
+      "bread",
+      "chicken",
+      "soup",
+      "rice",
+      "hot"
+    ],
+    "7": [
+      "tea",
+      "green tea",
+      "teas",
+      "green",
+      "drink",
+      "iced",
+      "black tea",
+      "iced tea",
+      "black",
+      "love tea",
+      "tea bags",
+      "chai"
+    ]
+  },
+  "examples": {
+    "0": "If you are a fan of instant oats you'll love this brand. I happen to like several flavors from this company but this one is my favorite. The apple cinnamon flavor is sweet and not artificial tasting. The oats have good texture - not gluey or gummy. Super conve",
+    "1": "I was excited to try these little honey chews to help with my energy levels during exercising and running. I am 60 years old and about 50 pounds overweight. I find it hard to keep my energy up day after day while running and exercising. First of all these are ",
+    "2": "Not thrilled with this one - threw most of it away. For some reason, the result ended up being gummy which isn't something I expected from this type of product.",
+    "3": "I have an 11 yr old rescued Lhasa Apso named Holly. She is a VERY picky eater and was obviously raised on people food. So, getting her to eat any dog treats was a challenge. I have tried a multitude of products, all of which she has rejected and refused. This ",
+    "4": "I bought this as soon as I saw it was available on Amazon. Not sure about the negative reviews from last year.Gum came exactly as advertised. Buy with confidence. Saved over .40 cents a pack compared to buying it at the store.",
+    "5": "I purchased 6 bags of this coffee after trying this brand in K-cups. It is absolutely top notch. It makes strong, but smooth tasting coffee thats not bitter at all. I drink alot of coffee. It is better than Duncan Donuts coffee, which is hard to beat. You will",
+    "6": "We love using these mini lasagnes, its really quick just piling up layers of them with pasta sauce, ground turkey meat, and baking with monchego (or tofutti slices for my GFCF kid) to make a great kid-friendly lasagne, it tastes great, and it's a different sty",
+    "7": "Before trying this tea I'd been drinking the packets my husband brought home from Japan. The stash had the same nutty flavor of the good japanese green tea but the bags were fragile and leaked tea leaf into the cup. Just a personal pet peeve. I bought the Stas"
+  },
+  "cluster_vs_sentiment_pct": {
+    "Negative": {
+      "0": 14.07,
+      "1": 18.25,
+      "2": 21.63,
+      "3": 13.87,
+      "4": 17.85,
+      "5": 12.99,
+      "6": 8.67,
+      "7": 9.76
+    },
+    "Neutral": {
+      "0": 8.15,
+      "1": 10.19,
+      "2": 6.31,
+      "3": 6.99,
+      "4": 6.83,
+      "5": 8.64,
+      "6": 5.97,
+      "7": 6.97
+    },
+    "Positive": {
+      "0": 77.78,
+      "1": 71.56,
+      "2": 72.06,
+      "3": 79.13,
+      "4": 75.32,
+      "5": 78.37,
+      "6": 85.36,
+      "7": 83.27
+    }
+  }
+}

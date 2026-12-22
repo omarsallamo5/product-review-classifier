@@ -1,0 +1,149 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm;
+        @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color:#64748b; }
+        @top-center { content: "Product Review Clustering - Helwan National University, Machine Learning";
+                      font-size: 8pt; color:#94a3b8; } }
+@page :first { @top-center { content: ""; } @bottom-center { content: ""; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans Arabic", "Noto Kufi Arabic", sans-serif; direction: rtl; text-align: right;
+       font-size: 10.5pt; line-height: 1.9; color: #1f2937; }
+h1 { font-size: 19pt; color: #14532d; margin: 0 0 6px; line-height: 1.5; }
+h2 { font-size: 13.5pt; color: #14532d; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #dcfce7; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-right: 20px; }
+li { margin: 3px 0; }
+.en { direction: ltr; unicode-bidi: isolate; font-family: "DejaVu Sans", sans-serif; font-size: 9.6pt; }
+code { font-family: "DejaVu Sans Mono", monospace; direction: ltr; unicode-bidi: isolate; font-size: 8.8pt;
+       background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.2pt; }
+th { background: #14532d; color: white; padding: 6px 8px; font-weight: 600; }
+td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
+tr:nth-child(even) td { background: #f8fafc; }
+.num { font-family: "DejaVu Sans", sans-serif; direction: ltr; unicode-bidi: isolate; }
+.cover { text-align: center; padding-top: 45mm; }
+.cover h1 { font-size: 25pt; margin-bottom: 4px; }
+.cover .sub { color: #475569; font-size: 12pt; margin-bottom: 30px; }
+.cover .box { display: inline-block; text-align: right; border: 1px solid #cbd5e1; border-radius: 10px;
+              padding: 14px 22px; color: #334155; font-size: 10.5pt; }
+.callout { background: #f0fdf4; border-right: 4px solid #16a34a; padding: 10px 14px; margin: 12px 0; border-radius: 6px; }
+.warn { background: #fff7ed; border-right: 4px solid #f97316; padding: 10px 14px; margin: 12px 0; border-radius: 6px; }
+.qa { margin: 9px 0; padding: 8px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+.qa .q { font-weight: 700; color: #14532d; margin-bottom: 3px; }
+.small { font-size: 9pt; color: #64748b; }
+</style></head><body>
+
+<div class="cover">
+  <div class="sub">Helwan National University — Faculty of Computers and Information Technology<br/>
+  Machine Learning — Fall 2026</div>
+  <h1>تجميع مراجعات المنتجات</h1>
+  <div class="sub">Product Review Clustering — Notebook 1 (Clustering)</div>
+  <div class="box">
+    <div>الداتاست: <span class="num">568,454</span> مراجعة — Amazon Fine Food Reviews</div>
+    <div>بعد التنضيف: <span class="num">392,929</span> مراجعة</div>
+    <div>عينة الكلاسترينج: <span class="num">30,000</span> مراجعة</div>
+    <div>عدد الكلاسترز المختار: <span class="num">k = 8</span></div>
+    <div>الفايز: K-Means بأعلى Silhouette = 0.0586 وDavies-Bouldin = 3.7810</div>
+    <div>الأعضاء: ____________________</div>
+  </div>
+  <p class="small" style="margin-top:26px">كل رقم في الملف ده طلع من تشغيل حقيقي للنوت بوك، ومصدره
+  <span class="en">reports/clustering.json</span>.</p>
+</div>
+
+<h2>١. الملخص في نصف صفحة</h2>
+<p>دي النوت بوك الأولى في المشروع، والخاصة بالـ<span class="en">Clustering</span>. خدنا نفس الداتا
+المتنضفة اللي استخدمناها في نوت بوك التصنيف (<span class="num">392,929</span> مراجعة)، وحوّلنا كل مراجعة
+لمتجه أرقام بـ<span class="en">TF-IDF</span> مضغوط بـ<span class="en">SVD</span> لـ
+<span class="num">50</span> بعد، وضفنا <span class="num">7</span> خصائص أسلوبية موحّدة
+بـ<span class="en">StandardScaler</span>. بعدين جمّعنا المراجعات بموديلات غير مراقبة وقارنّاهم
+بـ<span class="en">Silhouette</span> و<span class="en">Davies-Bouldin</span>.</p>
+<p>عدد الكلاسترز اتحدد بـ<span class="en">sweep</span> من <span class="num">2</span> لـ
+<span class="num">10</span>، والفايز طلع <b>K-Means بأعلى Silhouette = 0.0586 وDavies-Bouldin = 3.7810</b> والوصيف Agglomerative (Ward) بـSilhouette = 0.0438.</p>
+<div class="callout">أهم حاجة تفهمها قبل المناقشة: الكلاسترز دي <b>مواضيع</b> مش مشاعر. الموديل مش شايف
+النجوم ولا عارف إيه الكلمة الحلوة، فبيجمّع حسب اللي المراجعة بتتكلم عنه (قهوة، شاي، سناكس...). المشاعر
+شغل النوت بوك التانية، واللي بتقيسه بـ<span class="en">macro-F1</span>.</div>
+
+<h2>٢. الداتاست والتنضيف</h2>
+<p>نفس الداتا ونفس الكود ونفس الأرقام بالظبط زي نوت بوك التصنيف، عشان النوت بوكين يبقوا متسقين:</p>
+<table>
+<tr><th>الخطوة</th><th>المشكلة اللي بتحلها</th><th>عدد الصفوف</th></tr>
+<tr><td>إزالة HTML</td><td>وسوم و<span class="en">&amp;amp;</span> جوه النص</td><td class="num">142,292 (اتنضفت)</td></tr>
+<tr><td>تكرار حرفي</td><td>نفس المنتج + نفس المستخدم + نفس النص</td><td class="num">1,309 (اتشالت)</td></tr>
+<tr><td>نص مكرر على منتجات</td><td>نفس المراجعة معاد استخدامها</td><td class="num">174,029 (اتشالت)</td></tr>
+<tr><td>غير إنجليزي</td><td>فلتر لغة بسيط</td><td class="num">87 (اتشالت)</td></tr>
+<tr><td>قيم شاذة في الطول</td><td>سقف <span class="num">6,000</span> حرف</td><td class="num">100 (اتشالت)</td></tr>
+<tr><td>المحصلة</td><td></td><td class="num">392,929</td></tr>
+</table>
+<p>الفرق الوحيد عن نوت بوك التصنيف: هنا <b>مفيش استخدام للـlabels في التدريب خالص</b>. النجوم استخدمناها
+في الآخر بس للتفسير.</p>
+
+<h2>٣. تمثيل النص: TF-IDF ثم SVD</h2>
+<p><span class="en">TF-IDF</span> بوزن كل كلمة بمقدار تمييزها: الكلمة اللي في كل مراجعة وزنها يقرب من
+صفر، والنادرة المهمة وزنها عالي. استخدمنا <span class="en">n-grams (1,2)</span> عشان نمسك العبارات
+(<span class="en">waste of money</span>) مش الكلمات لوحدها، و<span class="en">min_df=10</span> عشان
+نشيل الكلمات اللي بتيجي كام مرة بس.</p>
+<p><b>الستوب وورد:</b> شيلنا كلمات الإنجليزية الشائعة (<span class="en">stop words</span>) لكن
+<b>سيبنا أدوات النفي</b> (<span class="en">not, no, never, nothing, without</span>...). السبب إن
+<span class="en">"not good"</span> مش معناها <span class="en">"good"</span>، وشيل النفي أشهر غلطة في
+خطوط النصوص. قائمة <span class="en">sklearn</span> فيها أدوات النفي، فطرحناها منها صراحةً والنوت بوك
+بيطبع عدد اللي اتساب. وكمان حطينا سقف <span class="en">max_df=0.30</span> عشان نشيل الكلمات اللي
+بتظهر في أكتر من 30% من المراجعات، لأنها مالهاش موضوع وبتشد الكلاسترز للطول مش للموضوع.</p>
+<p>المصفوفة الناتجة <span class="num">15,000</span> عمود sparse. <span class="en">K-Means</span>
+و<span class="en">Ward</span> بيقيسوا مسافات إقليدية، والمسافة في فضاء بـ20 ألف بعد بتبقى بلا معنى.
+الـ<span class="en">SVD</span> ضغطها لـ<span class="num">50</span> بعد كثيفة بتحتفظ بـ
+<span class="num">0.075</span> من التباين. وضفنا الـ<span class="num">7</span> خصائص الأسلوبية
+بعد توحيدها بـ<span class="en">StandardScaler</span>، ووزنّاهم بـ<span class="num">0.15</span> عشان
+النص يفضل هو الإشارة الأساسية.</p>
+
+<h2>٤. اختيار عدد الكلاسترز</h2>
+<p>الـ<span class="en">k</span> هو الحاجة الوحيدة اللي <span class="en">K-Means</span> مش بيتعلمها لوحده.
+عملنا <span class="en">sweep</span> وقياس لكل <span class="en">k</span>:</p>
+<table>
+<tr><th>k</th><th>Silhouette (أعلى أحسن)</th><th>Davies-Bouldin (أقل أحسن)</th><th>Inertia</th></tr>
+<tr><td class='num'>2</td><td class='num'>0.0503</td><td class='num'>4.0236</td><td class='num'>28,801</td></tr><tr><td class='num'>3</td><td class='num'>0.0364</td><td class='num'>3.8254</td><td class='num'>27,957</td></tr><tr><td class='num'>4</td><td class='num'>0.0446</td><td class='num'>3.2680</td><td class='num'>27,196</td></tr><tr><td class='num'>5</td><td class='num'>0.0486</td><td class='num'>4.0164</td><td class='num'>26,608</td></tr><tr><td class='num'>6</td><td class='num'>0.0515</td><td class='num'>3.4571</td><td class='num'>26,033</td></tr><tr><td class='num'>7</td><td class='num'>0.0554</td><td class='num'>3.7073</td><td class='num'>25,626</td></tr><tr><td class='num'>8</td><td class='num'>0.0564</td><td class='num'>3.7567</td><td class='num'>25,293</td></tr><tr><td class='num'>9</td><td class='num'>0.0586</td><td class='num'>3.5482</td><td class='num'>24,972</td></tr><tr><td class='num'>10</td><td class='num'>0.0616</td><td class='num'>3.2331</td><td class='num'>24,410</td></tr>
+</table>
+<p>قاعدة الاختيار كانت مكتوبة قبل ما نشوف النتيجة: أعلى <span class="en">Silhouette</span>، لكن
+بشرط إن كل كلاستر يكون فيه <span class="num">3%</span> من الداتا على الأقل — من غير الشرط ده
+الـ<span class="en">sweep</span> بيكسب بكلاستر فيه 183 مراجعة، وده مش تجميع مفيد. الاختيار النهائي:
+<span class="en">k = 8</span>. الحساب على عينة ثابتة <span class="num">5,000</span> مستند لأن
+الـ<span class="en">Silhouette</span> تكلفتها <span class="en">O(n²)</span>، والـ<span class="en">sweep</span>
+اتعمل بنفس الموديل (<span class="en">KMeans</span>) اللي استخدمناه في الآخر مش نسخة مخففة منه.</p>
+
+<h2>٥. الموديلات والمقارنة</h2>
+<table>
+<tr><th>الموديل</th><th>عدد الكلاسترز</th><th>Silhouette</th><th>Davies-Bouldin</th><th>Noise</th><th>ملاحظة</th></tr>
+<tr><td>K-Means</td><td class='num'>8</td><td class='num'>0.0586</td><td class='num'>3.7810</td><td class='num'>0.0%</td><td class='small'>k=8, fitted on 30k, scored on the 6k set</td></tr><tr><td>Agglomerative (Ward)</td><td class='num'>8</td><td class='num'>0.0438</td><td class='num'>3.6118</td><td class='num'>0.0%</td><td class='small'>k=8, fitted on the 6k set</td></tr><tr><td>DBSCAN</td><td class='num'>1</td><td class='num'>—</td><td class='num'>—</td><td class='num'>3.0%</td><td class='small'>eps=0.96 (90th pct of k-distance), fitted on the 6k set</td></tr>
+</table>
+<div class="warn">الـ<span class="en">DBSCAN</span> هو الجزء الصادق في النوت بوك: في فضاء عالي الأبعاد
+المسافات بتتقارب، فمعيار الكثافة بيفشل: طلع <b>كلاستر واحد</b> وحوالي <span class="num">3%</span> بس <span class="en">noise</span>. ذكرنا النتيجة
+بدل ما نخبيها، وده في حد ذاته استنتاج.</div>
+
+<h2>٦. الكلاسترز طلعت إيه</h2>
+<table>
+<tr><th>الكلاستر</th><th>عدد المراجعات</th><th>النسبة</th><th>أهم الكلمات</th></tr>
+<tr><td class='num'>0</td><td class='num'>7,386</td><td class='num'>24.6%</td><td class='small'>taste, chocolate, sweet, snack, sugar, bars, cookies, bar</td></tr><tr><td class='num'>4</td><td class='num'>5,357</td><td class='num'>17.9%</td><td class='small'>amazon, price, store, order, buy, box, shipping, ordered</td></tr><tr><td class='num'>6</td><td class='num'>4,671</td><td class='num'>15.6%</td><td class='small'>use, sauce, make, oil, easy, add, mix, bread</td></tr><tr><td class='num'>2</td><td class='num'>3,042</td><td class='num'>10.1%</td><td class='small'>product, great product, good product, great, love product, product not, product great, recommend product</td></tr><tr><td class='num'>5</td><td class='num'>2,732</td><td class='num'>9.1%</td><td class='small'>coffee, cup, roast, cup coffee, cups, strong, blend, bold</td></tr><tr><td class='num'>3</td><td class='num'>2,631</td><td class='num'>8.8%</td><td class='small'>dog, food, dogs, treats, cat, loves, cats, treat</td></tr><tr><td class='num'>7</td><td class='num'>2,110</td><td class='num'>7.0%</td><td class='small'>tea, green tea, teas, green, drink, iced, black tea, iced tea</td></tr><tr><td class='num'>1</td><td class='num'>2,071</td><td class='num'>6.9%</td><td class='small'>water, no, just, don, know, sugar, think, ingredients</td></tr>
+</table>
+<p>تفسير الكلاسترز اتعمل بثلاث طرق: أعلى كلمات بـ<span class="en">TF-IDF</span> جوه الكلاستر مقارنة
+بمتوسط الداتا، وتوزيع الأحجام، والمراجعة الأقرب للـ<span class="en">centroid</span> كمثال مقروء.
+والـ<span class="en">cross-tab</span> مع النجوم الحقيقية بيوضح إن الكلاسترز <b>مش</b> بتطابق المشاعر:
+كل كلاستر فيه خليط من إيجابي وسلبي. يعني الموديل جمّع حسب <b>الموضوع</b>.</p>
+
+<h2>٧. الحدود (قولها بنفسك قبل ما حد يسألك)</h2>
+<ul>
+<li>الكلاسترينج على عينة <span class="num">30,000</span> مراجعة من <span class="num">392,929</span>،
+عشوائية و<span class="en">seed</span> ثابت، والأرقام كلها للعينة دي.</li>
+<li><span class="en">Ward</span> و<span class="en">DBSCAN</span> اشتغلوا على عينة أصغر
+(<span class="num">6,000</span>) لأن تكلفتهم تربيعية، فمش على نفس قدم <span class="en">K-Means</span>.</li>
+<li>الـ<span class="en">SVD</span> لـ<span class="num">50</span> بعد بيحتفظ بنسبة
+<span class="num">0.075</span> من التباين، وده سعر إننا نشتغل في فضاء كثيف.</li>
+<li>الـ<span class="en">Silhouette</span> بيكافئ الكلاسترز الكروية المضغوطة، وممكن يفضّل مجموعات صغيرة
+متماسكة على التقسيم اللي إنسان يعتبره طبيعي.</li>
+<li>إنجليزي بس، نفس قيد التنضيف.</li>
+</ul>
+
+<h2>٨. ١٦ سؤال متوقع وإجابته</h2>
+<div class='qa'><div class='q'>إيه الفرق بين النوت بوك دي ونوت بوك التصنيف؟</div><div>التصنيف كان عنده الإجابة (عدد النجوم) فقدرنا نقيس الدقة. هنا مفيش إجابة: إحنا بنسأل هل المراجعات بتتجمّع في مجموعات طبيعية، وكام مجموعة، والمجموعات دي بتحكي عن إيه. عشان كده الميتريكس مختلفة: Silhouette و Davies-Bouldin بدل accuracy وF1.</div></div><div class='qa'><div class='q'>ليه استخدمت نفس التنضيف؟</div><div>لأن الداتا هي هي، والقرارات اللي اتاخدت في النوت بوك الأولى (شيل التكرارات، الـHTML، غير الإنجليزي، سقف الطول) هي نفسها الصحيحة هنا. استخدام نفس البايبلاين بيخلي النوت بوكين متسقين، واللجنة بتشوف إنك بنيت على شغلك مش بدأت من الصفر.</div></div><div class='qa'><div class='q'>إيه اللي مختلف في التنضيف هنا؟</div><div>مفيش تغيير في القرارات، بس مفيش استخدام للـlabels خالص في التدريب: الكلاسترينج مش شايف النجوم. النجوم استخدمناها في الآخر بس للتفسير — نقارن الكلاسترز بالكلاسات الحقيقية عشان نفهم هي عن إيه.</div></div><div class='qa'><div class='q'>ليه TF-IDF مش كلمات متفرقة؟</div><div>لأن TF-IDF بيوزن الكلمة بمقدار تمييزها: كلمة موجودة في كل مراجعة وزنها يقرب من صفر، وكلمة نادرة ومهمة وزنها عالي. ومع n-grams (1,2) بيمسك العبارات زي waste of money، ودي أقوى إشارة من الكلمة لوحدها.</div></div><div class='qa'><div class='q'>ليه SVD قبل الكلاسترينج؟</div><div>TF-IDF بيطلع حوالي 20,000 عمود sparse. K-Means و Ward بيقيسوا مسافات إقليدية، والمسافة في فضاء بـ20 ألف بعد بتبقى بلا معنى تقريباً (كل النقط بعيدة عن بعض بنفس المسافة). الـSVD بيضغطها لـ50 بعد كثيفة بتحتفظ بحوالي 7.5% بس من التباين، لكن فيها أقوى الاتجاهات، فالمسافة تبقى ذات معنى والتكلفة تبقى معقولة.</div></div><div class='qa'><div class='q'>إيه نسبة التباين اللي اتحفظت؟</div><div>النسبة مطبوعة في النوت بوك من <code>explained_variance_ratio_.sum()</code>. لو طلعت منخفضة، ده طبيعي في النصوص: الكلمات نادرة وكتير، وأول 50 مكوّن بيمسكوا الجزء الأهم من الإشارة مش كل التفاصيل.</div></div><div class='qa'><div class='q'>ليه عملت StandardScaler؟</div><div>عشان الـ7 features الرقمية (الطول، عدد الكلمات، النسبة للعواطف...) وحداتها مختلفة. من غير توحيد، الطول بالأحرف هيبقى أكبر رقم في المصفوفة والمسافة هتبقى كلها عن الطول. الـscaler بيخلي كل feature متوسطها صفر وانحرافها واحد.</div></div><div class='qa'><div class='q'>إزاي اخترت k؟</div><div>مش بالتخمين: عملت sweep من 2 لـ10 وحسبت Silhouette و Davies-Bouldin و inertia لكل k، واخترت أعلى Silhouette. الجدول والرسمة موجودين في النوت بوك، فأي حد يقدر يعيد القرار.</div></div><div class='qa'><div class='q'>إيه الـSilhouette بالظبط؟</div><div>لكل نقطة: a = متوسط المسافة لباقي نقاط كلاسترها، b = متوسط المسافة لأقرب كلاستر تاني. s = (b - a) / max(a, b). قريب من 1 = النقطة جوه كلاسترها وبعيدة عن التاني، صفر = على الحدود، سالب = غالباً في الكلاستر الغلط.</div></div><div class='qa'><div class='q'>ليه الـSilhouette اتحسبت على 5,000 نقطة مش على الكل؟</div><div>لأن حسابها O(n²): 30,000 نقطة معناها 900 مليون مسافة، وده مش داخل في وقت معقول على جهاز بمعالج واحد. الـ5,000 عينة عشوائية ثابتة (نفس seed) لكل k، فالمقارنة بين قيم k عادلة.</div></div><div class='qa'><div class='q'>ليه موديلين على الأقل؟ وإيه الفرق بينهم؟</div><div>المطلوب في الورقة موديلين على الأقل. K-Means بيقسّم على centroids وبيشتغل على أي حجم. Agglomerative (Ward) بيبني الكلاسترز من تحت لفوق وبيدمج الأقل تكلفة، ومحتاج مصفوفة مسافات كاملة فبيشتغل على عينة أصغر. لو الاتنين اتفقوا في الرقم، ده تقوية للنتيجة.</div></div><div class='qa'><div class='q'>إيه اللي حصل مع DBSCAN؟</div><div>DBSCAN بيشتغل على الكثافة، وفي 50 بعد المسافات بتتقارب وكل النقط بتبقى بعيدة بنفس الشكل، فإما كل حاجة تبقى كلاستر واحد أو كلها noise، وعندنا طلع كلاستر واحد و3% noise. جربته وحددت eps من منحنى المسافة للجيران، والنتيجة مطبوعة في الجدول. ذكر النتيجة دي أهم من إخفائها: معناها إن DBSCAN مش الأداة الصح لنص في فضاء عالي الأبعاد.</div></div><div class='qa'><div class='q'>الكلاسترز طلعت عن إيه؟</div><div>عن الموضوع (نوع المنتج) مش عن المشاعر. الدليل إن الـcross-tab بين الكلاستر والنجوم الحقيقية مش كل صف طالع على كلاس واحد. وده منطقي: TF-IDF بيقول المراجعة بتتكلم عن إيه (قهوة، شاي، سناكس)، مش عن رأي الكاتب. المشاعر هي شغل النوت بوك التانية اللي عندها labels.</div></div><div class='qa'><div class='q'>طيب إيه فايدة الكلاسترينج لو مش بيطلّع مشاعر؟</div><div>فوايد حقيقية: تجميع آلاف المراجعات في مواضيع عشان فريق المنتج يقرأ 10 مواضيع بدل 300 ألف مراجعة، وكشف مواضيع مخفية (منتج معين بيتكلم عنه الناس بشكل مختلف)، وكشف مراجعات شاذة. ده استخدام شائع في التحليل غير المراقب.</div></div><div class='qa'><div class='q'>إزاي اتأكدت إن الكلاسترز ليها معنى؟</div><div>بثلاث حاجات: أعلى كلمات بـTF-IDF لكل كلاستر (بتديك اسم الكلاستر)، توزيع الأحجام (كلاستر بـ60% من الداتا مش نتيجة)، والمراجعة الأقرب للـcentroid لكل كلاستر كنموذج مقروء. الثلاثة مطبوعين في النوت بوك.</div></div><div class='qa'><div class='q'>ليه عينة 30,000 مش كل الـ392,929؟</div><div>الكلاسترينج والميتريكس اللي بيطلبها الكورس تكلفتهم بتزيد مع عدد المستندات، والجهاز معالج واحد و2GB. العينة عشوائية وseed ثابت، والأرقام كلها متطبوع عليها إنها للعينة دي. لو الجهاز أقوى، السطر N_DOCS في النوت بوك بيتغير في سطر واحد.</div></div>
+<p class="small">لو اتحطيت في موقف سؤال مش عارفه: قول "ده مش اللي قسته، بس اللي قسته هو كذا" واذكر رقم.
+الصدق مع رقم أحسن من تخمين.</p>
+
+</body></html>
