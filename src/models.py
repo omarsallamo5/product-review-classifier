@@ -13,7 +13,7 @@ supports it, and with balanced sample weights for the estimators that do not
 from __future__ import annotations
 
 from sklearn import set_config
-from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin
 from sklearn.ensemble import (ExtraTreesClassifier, GradientBoostingClassifier,
                               HistGradientBoostingClassifier, RandomForestClassifier)
 from sklearn.linear_model import LogisticRegression
@@ -99,11 +99,18 @@ MODEL_SPECS = {
     ),
     "K-Nearest Neighbours": dict(
         space="svd", label="K-Nearest Neighbours",
+        # Oversampling was tried here and made it worse (macro-F1 0.42 -> 0.39,
+        # accuracy 0.80 -> 0.47): duplicating minority rows makes the minority
+        # classes dominate every neighbourhood. KNN is therefore trained on the
+        # natural distribution, and the experiment is reported.
         build=lambda: KNeighborsClassifier(n_neighbors=25, weights="distance", n_jobs=1),
     ),
     "Naive Bayes": dict(
         space="nb", label="Multinomial Naive Bayes",
         build=lambda: MultinomialNB(alpha=1.0),
+        # no class_weight parameter: imbalance is handled by oversampling the
+        # training folds inside the pipeline
+        oversample=True,
     ),
     "Decision Tree": dict(
         space="svd", label="Decision Tree (CART)",
@@ -111,9 +118,22 @@ MODEL_SPECS = {
                                              class_weight="balanced",
                                              random_state=config.SEED),
     ),
+    # ID3-style tree: entropy (information gain) instead of Gini. scikit-learn
+    # only approximates ID3: the original algorithm splits on every categorical
+    # attribute, handles no continuous features and does not prune. This is a
+    # C4.5-style entropy tree over the SVD features, which is the closest thing
+    # sklearn can build, and the report says so.
+    "ID3": dict(
+        space="svd", label="Decision Tree (ID3-style, entropy)",
+        build=lambda: DecisionTreeClassifier(criterion="entropy", max_depth=40,
+                                             min_samples_leaf=5,
+                                             class_weight="balanced",
+                                             random_state=config.SEED),
+    ),
     "SVM": dict(
         space="tfidf", label="Support Vector Machine (linear)",
-        build=lambda: LinearSVC(C=0.5, class_weight="balanced", random_state=config.SEED),
+        build=lambda: LinearSVC(C=0.5, class_weight="balanced", random_state=config.SEED,
+                                max_iter=5000),   # default 1000 did not converge on the search sample
     ),
     "Random Forest": dict(
         space="svd", label="Random Forest",
@@ -131,6 +151,7 @@ MODEL_SPECS = {
     ),
     "Neural Network": dict(
         space="svd", label="Neural Network (MLP)",
+        oversample=True,
         build=lambda: LabelEncoded(MLPClassifier(
             hidden_layer_sizes=(128,), alpha=1e-4, learning_rate_init=1e-3,
             batch_size=256, early_stopping=True, n_iter_no_change=5,
@@ -161,6 +182,42 @@ MODEL_SPECS = {
 }
 
 
+class PipelineStep(BaseEstimator, TransformerMixin):
+    """Wrap a Pipeline so it can be an intermediate step of an imblearn Pipeline.
+
+    imblearn refuses a Pipeline as an intermediate step ("All intermediate steps
+    of the chain should not be Pipelines"), which is exactly what the SVD
+    preprocessor is. This thin wrapper delegates fit/transform to it and forwards
+    ``set_params`` so grid paths such as ``pre__svd__n_components`` keep working
+    unchanged.
+    """
+
+    def __init__(self, steps=None):
+        self.steps = steps
+
+    def fit(self, X, y=None):
+        self.steps.fit(X, y)
+        return self
+
+    def transform(self, X):
+        return self.steps.transform(X)
+
+    def fit_transform(self, X, y=None):
+        return self.steps.fit_transform(X, y)
+
+    def get_params(self, deep=True):
+        params = {"steps": self.steps}
+        if deep and self.steps is not None:
+            for key, value in self.steps.get_params(deep=True).items():
+                params[f"steps__{key}"] = value
+        return params
+
+    def set_params(self, **params):
+        if params:
+            self.steps.set_params(**params)
+        return self
+
+
 def _lightgbm():
     from lightgbm import LGBMClassifier
     return LGBMClassifier(n_estimators=300, learning_rate=0.08, num_leaves=31,
@@ -170,7 +227,13 @@ def _lightgbm():
 
 
 def build_pipeline(name: str, **estimator_params) -> Pipeline:
-    """Return an unfitted Pipeline for ``name`` (estimator params override defaults)."""
+    """Return an unfitted Pipeline for ``name`` (estimator params override defaults).
+
+    Models flagged ``oversample`` get a RandomOverSampler step between the
+    features and the classifier. It lives inside the pipeline on purpose: during
+    cross-validation and GridSearchCV the sampler is fitted on the training fold
+    only, so no oversampled row can ever reach a validation or test fold.
+    """
     spec = MODEL_SPECS[name]
     est = spec["build"]()
     if estimator_params:
@@ -181,4 +244,14 @@ def build_pipeline(name: str, **estimator_params) -> Pipeline:
         pre = build_text_preprocessor(with_numeric=False)
     else:
         pre = build_svd_preprocessor()
-    return Pipeline([("frame", ToFrame()), ("pre", pre), ("clf", est)])
+    steps = [("frame", ToFrame()), ("pre", pre)]
+    if spec.get("oversample"):
+        from imblearn.over_sampling import RandomOverSampler
+        from imblearn.pipeline import Pipeline as ImbPipeline
+        if isinstance(pre, Pipeline):
+            steps[1] = ("pre", PipelineStep(pre))
+        steps.append(("over", RandomOverSampler(random_state=config.SEED)))
+        steps.append(("clf", est))
+        return ImbPipeline(steps)
+    steps.append(("clf", est))
+    return Pipeline(steps)

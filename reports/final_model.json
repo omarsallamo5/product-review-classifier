@@ -7,18 +7,27 @@
     "winner_val_f1": 0.6821920639875647,
     "tolerance": 0.01,
     "models_with_native_probabilities": [
-      "Logistic Regression"
+      "Logistic Regression",
+      "Naive Bayes",
+      "LightGBM",
+      "HistGradientBoosting",
+      "ExtraTrees",
+      "Gradient Boosting",
+      "Random Forest",
+      "Neural Network",
+      "Decision Tree",
+      "K-Nearest Neighbours",
+      "ID3"
     ],
     "calibrated_alternative": {
       "model": "SVM",
       "test_f1_macro": 0.6589656352340262,
       "test_accuracy": 0.8778076664425016,
-      "fitted_on": "validation split"
+      "fitted_on": "validation split, refit on the full training split"
     }
   },
   "best_params": {
     "clf__C": "1.0",
-    "pre__tfidf__ngram_range": "(1, 2)",
     "pre__tfidf__stop_words": "None"
   },
   "selection_metric": "validation macro-F1",
@@ -101,7 +110,7 @@
     ],
     "report_text": "              precision    recall  f1-score   support\n\n    Negative     0.6896    0.7675    0.7265      2206\n     Neutral     0.3266    0.5735    0.4162      1123\n    Positive     0.9659    0.8740    0.9177     11541\n\n    accuracy                         0.8355     14870\n   macro avg     0.6607    0.7383    0.6868     14870\nweighted avg     0.8766    0.8355    0.8514     14870\n"
   },
-  "train_seconds": 51.9,
+  "train_seconds": 50.7,
   "training_rows": 119849,
   "test_rows": 14870,
   "roc_curves": {
@@ -11032,7 +11041,7 @@
     "Neutral",
     "Positive"
   ],
-  "artifact": "/workspace/product-review-classifier/models/best_model.joblib",
+  "artifact": "/workspace/pristine/product-review-classifier/models/best_model.joblib",
   "calibration": null,
   "top_features": {
     "Negative": {

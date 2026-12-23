@@ -1,10 +1,15 @@
 """GridSearchCV hyper-parameter tuning for every model.
 
-Tuning runs on a stratified 40,000-review subset of the training split with
-3-fold cross-validation (``config.N_TUNE``); the tuned pipeline is then refit
-on the full training split and scored on the held-out test split.  The subset
-is a documented compromise: a full 120,000 x 3-fold grid over eleven models
-does not fit in the project's single-CPU compute budget.
+Every classification model in ``src/models.py`` is searched, including the
+classic Gradient Boosting and the ID3-style tree.
+
+The search runs on a stratified 12,000-review sample of the training split with
+3-fold cross-validation (``config.N_TUNE_SEARCH``); the tuned pipeline is then
+refit on the full training split and scored on the validation and test splits.
+The sample is a documented compute decision on a single-CPU / 2 GB machine, and
+it is the same sample for every model, so the comparison stays fair. The grids
+are deliberately small for the same reason; each model's grid is in ``GRIDS``
+below and every combination that ran is in ``reports/tuning_grid.csv``.
 
 Usage
 -----
@@ -26,39 +31,44 @@ from src.utils import dump_json, get_logger, load_json, set_seed
 log = get_logger("tune")
 
 GRIDS = {
+    # Small grids on purpose: twelve models x 3 folds on a single-CPU / 2 GB
+    # machine. Every grid is scored on macro-F1 with stratified 3-fold CV on the
+    # same 12,000-review search sample (config.N_TUNE_SEARCH), so the models are
+    # comparable even though the grids are not equally large.
     "Logistic Regression": {
-        "clf__C": [0.3, 1.0, 3.0],
-        "pre__tfidf__ngram_range": [(1, 1), (1, 2)],
+        "clf__C": [0.5, 1.0],
         "pre__tfidf__stop_words": [None, "english"],
     },
     "SVM": {
-        "clf__C": [0.1, 0.5, 1.0, 2.0],
-        "pre__tfidf__ngram_range": [(1, 1), (1, 2)],
+        "clf__C": [0.1, 0.5, 1.0],
     },
     "Naive Bayes": {
-        "clf__alpha": [0.1, 0.3, 1.0, 3.0],
+        "clf__alpha": [0.1, 0.3, 1.0],
         "pre__tfidf__ngram_range": [(1, 1), (1, 2)],
     },
     "K-Nearest Neighbours": {
-        "clf__n_neighbors": [15, 25, 50],
-        "pre__svd__n_components": [100, 200],
+        "clf__n_neighbors": [15, 25],
+        "pre__svd__n_components": [50, 100],
     },
     "Decision Tree": {
-        "clf__max_depth": [20, 40, None],
+        "clf__max_depth": [20, 40],
+        "clf__min_samples_leaf": [2, 40],
+    },
+    "ID3": {
+        "clf__max_depth": [20, 40],
         "clf__min_samples_leaf": [2, 40],
     },
     "Random Forest": {
+        # min_samples_leaf below 5 makes 150 trees on 119,849 reviews exceed the
+        # 2 GB budget (measured: OOM kill), so the grid starts at 5.
         "clf__max_features": ["sqrt", 0.05],
-        "clf__min_samples_leaf": [1, 3],
+        "clf__min_samples_leaf": [5, 20],
     },
-    # Classic GradientBoosting is deliberately NOT tuned: one fit on the
-    # training split takes ~15 minutes on the project's single CPU, so a
-    # 3-fold grid would cost ~45 minutes for a model that the histogram-based
-    # variants (HistGradientBoosting, LightGBM) already represent better.
-    # It is still trained and evaluated in the comparison table.
+    "Gradient Boosting": {
+        "clf__base__n_estimators": [100, 200],
+    },
     "Neural Network": {
-        "clf__hidden_layer_sizes": [(64,), (256, 64)],
-        "clf__alpha": [1e-4, 1e-3],
+        "clf__base__alpha": [1e-4, 1e-3],
     },
     "HistGradientBoosting": {
         "clf__max_iter": [200, 400],
@@ -69,7 +79,7 @@ GRIDS = {
         "clf__learning_rate": [0.05, 0.1],
     },
     "ExtraTrees": {
-        "clf__min_samples_leaf": [1, 3],
+        "clf__min_samples_leaf": [5, 20],
         "clf__max_features": ["sqrt", 0.05],
     },
 }
@@ -79,7 +89,7 @@ def run(names=None, cv: int = 3, n_tune: int | None = None, out: str = "tuning")
     set_seed(config.SEED)
     frame = data.sample_dataset()
     train = frame[frame.split == "train"]
-    per_class = (n_tune or config.N_TUNE) // len(config.LABELS)
+    per_class = (n_tune or config.N_TUNE_SEARCH) // len(config.LABELS)
     tune_rows = [g.sample(n=min(len(g), per_class), random_state=config.SEED)
                  for _, g in train.groupby("label")]
     tune_idx = pd.concat(tune_rows).index
@@ -145,6 +155,8 @@ def run(names=None, cv: int = 3, n_tune: int | None = None, out: str = "tuning")
             "cv_f1_macro_std": float(search.cv_results_["std_test_score"][search.best_index_]),
             "n_combinations": n_combos,
             "n_fits": n_combos * cv,
+            "search_rows": int(len(X_tune)),
+            "search_sample": "stratified sample of the training split (config.N_TUNE_SEARCH)",
             "tuning_seconds": tune_seconds,
             "refit_seconds": refit_seconds,
             "val_f1_macro": val_metrics["f1_macro"],
@@ -163,7 +175,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="*", default=None)
     parser.add_argument("--cv", type=int, default=3)
-    parser.add_argument("--n-tune", type=int, default=None)
+    parser.add_argument("--n-tune", type=int, default=None,
+                        help="search sample size (default config.N_TUNE_SEARCH)")
     parser.add_argument("--out", default="tuning")
     args = parser.parse_args()
     run(args.models, args.cv, args.n_tune, args.out)

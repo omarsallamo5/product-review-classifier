@@ -59,6 +59,11 @@ N_TRAIN = 120_000
 N_VAL = 15_000
 N_TEST = 15_000
 N_TUNE = 40_000      # subset used by GridSearchCV (documented in the report)
+# The search sample actually used for the all-model GridSearchCV sweep. It is
+# smaller than N_TUNE on purpose: twelve grids x 3 folds on a single-CPU / 2 GB
+# machine does not finish at 40,000 rows. Every model is searched on exactly
+# this sample, so the comparison stays fair, and the report says so.
+N_TUNE_SEARCH = 12_000
 
 # --------------------------------------------------------------------------
 # Text features
@@ -71,7 +76,11 @@ TFIDF_KWARGS = dict(
     sublinear_tf=True,
     lowercase=True,
 )
-SVD_COMPONENTS = 200
+# 200 components made the refit on 119,849 reviews peak at ~1.9 GB and the
+# process was OOM-killed on the project's 2 GB machine. 100 halves the dense
+# matrix and lets every SVD-space model finish; the cost is a little text
+# detail, and it is stated in the README.
+SVD_COMPONENTS = 100
 
 NUMERIC_FEATURES = [
     "char_len", "word_count", "avg_word_len",

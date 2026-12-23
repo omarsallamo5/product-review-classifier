@@ -139,40 +139,6 @@ def main() -> None:
         "calibration": calibration,
     }
 
-    # For the report: what would it cost to calibrate the best model that has
-    # no native probabilities?  Fitted on validation, scored on test.
-    if best["model"] != name and not hasattr(
-            models.build_pipeline(best["model"]).named_steps["clf"], "predict_proba"):
-        try:
-            from sklearn.calibration import CalibratedClassifierCV
-            from sklearn.frozen import FrozenEstimator
-            alt = models.build_pipeline(best["model"])
-            raw = dict(best["best_params"])
-            parsed_alt = {}
-            for key, value in raw.items():
-                if isinstance(value, str):
-                    try:
-                        value = eval(value, {"__builtins__": {}}, {})
-                    except Exception:
-                        pass
-                parsed_alt[key] = value
-            alt.set_params(**{k: v for k, v in parsed_alt.items() if not k.startswith("clf__")})
-            alt.set_params(**{k: v for k, v in parsed_alt.items() if k.startswith("clf__")})
-            alt.fit(X_train, y_train)
-            cal = CalibratedClassifierCV(FrozenEstimator(alt), method="sigmoid")
-            cal.fit(X_val, y_val)
-            alt_pred = cal.predict(X_test)
-            calibrated_alternative = {
-                "model": best["model"],
-                "test_f1_macro": float(f1_score(y_test, alt_pred, average="macro")),
-                "test_accuracy": float(accuracy_score(y_test, alt_pred)),
-                "fitted_on": "validation split",
-            }
-            log.info("calibrated alternative %s -> test macro-F1 %.4f",
-                     best["model"], calibrated_alternative["test_f1_macro"])
-        except Exception as exc:            # never let the report block the build
-            log.warning("calibration of the alternative failed: %s", exc)
-
     # top TF-IDF words per class, when the winner is a linear model
     clf = pipe.named_steps["clf"]
     if hasattr(clf, "coef_") and hasattr(pipe.named_steps["pre"], "named_transformers_"):
@@ -191,28 +157,93 @@ def main() -> None:
     payload["selection"]["calibrated_alternative"] = calibrated_alternative
     dump_json(payload, config.REPORTS / "final_model.json")
 
-    # markdown table for the README
-    rows = []
-    for r in load_json(config.REPORTS / "baselines.json"):
-        tuned = next((t for t in tuning if t["model"] == r["model"]), None)
-        rows.append({
-            "Model": r["label"],
-            "Accuracy": r["test"]["accuracy"],
-            "Macro-F1": r["test"]["f1_macro"],
-            "Macro-AUC": r["test"]["roc_auc_ovr_macro"],
-            "Tuned (val)": tuned["val_f1_macro"] if tuned else np.nan,
-            "Tuned (test)": tuned["test"]["f1_macro"] if tuned else np.nan,
-        })
-    table = pd.DataFrame(rows).sort_values("Tuned (test)", ascending=False)
-    md = ["| Model | Accuracy | Macro-F1 | Macro-AUC | Tuned val F1 | Tuned test F1 |",
-          "|---|---|---|---|---|---|"]
-    def fmt(x):
-        return "-" if x is None or (isinstance(x, float) and x != x) else f"{x:.4f}"
+    # machine-generated record of every search: sample size, grid size, fits,
+    # search time and refit time, so the compute claims are checkable from a file
+    summary = {
+        "search_sample_rows": int(tuning[0].get("search_rows", config.N_TUNE_SEARCH)),
+        "search_cv_folds": 3,
+        "scoring": "macro-F1",
+        "models": [
+            {
+                "model": t["model"],
+                "search_rows": int(t.get("search_rows", config.N_TUNE_SEARCH)),
+                "n_combinations": t["n_combinations"],
+                "n_fits": t["n_fits"],
+                "tuning_seconds": t["tuning_seconds"],
+                "refit_seconds": t["refit_seconds"],
+                "best_params": t["best_params"],
+                "cv_f1_macro": t["best_cv_f1_macro"],
+                "val_f1_macro": t["val_f1_macro"],
+                "test_f1_macro": t["test"]["f1_macro"],
+            }
+            for t in tuning
+        ],
+    }
+    dump_json(summary, config.REPORTS / "tuning_summary.json")
 
+    # markdown table for the README: every model was tuned, so the table is the
+    # tuned results, one row per model, straight from reports/tuning.json
+    # The course requires exactly four models: SVM, Naive Bayes, Logistic
+    # Regression and Decision Trees. Everything else is beyond the requirement.
+    REQUIRED = {"SVM", "Naive Bayes", "Logistic Regression", "Decision Tree"}
+    rows = []
+    for t in tuning:
+        rows.append({
+            "Course": "required" if t["model"] in REQUIRED else "bonus",
+            "Model": models.MODEL_SPECS[t["model"]]["label"],
+            "Accuracy": t["test"]["accuracy"],
+            "Macro-F1": t["test"]["f1_macro"],
+            "Macro-AUC": t["test"]["roc_auc_ovr_macro"],
+            "Val F1": t["val_f1_macro"],
+            "CV F1": t["best_cv_f1_macro"],
+            "Search s": t["tuning_seconds"],
+        })
+    table = pd.DataFrame(rows)
+    table["_order"] = (table["Course"] != "required").astype(int)   # required rows first
+    table = table.sort_values(["_order", "Val F1"], ascending=[True, False])
+    md = ["| Course | Model | Accuracy | Macro-F1 | Macro-AUC | Val macro-F1 | CV macro-F1 | Search s |",
+          "|---|---|---|---|---|---|---|---|"]
     for _, r in table.iterrows():
-        md.append(f"| {r['Model']} | {fmt(r['Accuracy'])} | {fmt(r['Macro-F1'])} | "
-                  f"{fmt(r['Macro-AUC'])} | {fmt(r['Tuned (val)'])} | {fmt(r['Tuned (test)'])} |")
+        md.append(f"| **{r['Course']}** | {r['Model']} | {r['Accuracy']:.4f} | {r['Macro-F1']:.4f} | "
+                  f"{r['Macro-AUC']:.4f} | {r['Val F1']:.4f} | {r['CV F1']:.4f} | "
+                  f"{r['Search s']:.0f} |")
     (config.REPORTS / "results_table.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+    # For the report: what would it cost to calibrate the best model that has no
+    # native probabilities? Run LAST, after every artifact is on disk, because
+    # the SVM refit is the heaviest step in the pipeline and on a 2 GB machine it
+    # can be OOM-killed. If it dies, the results above are already saved.
+    if best["model"] != name and not hasattr(
+            models.build_pipeline(best["model"]).named_steps["clf"], "predict_proba"):
+        try:
+            from sklearn.calibration import CalibratedClassifierCV
+            from sklearn.frozen import FrozenEstimator
+            alt = models.build_pipeline(best["model"])
+            parsed_alt = {}
+            for key, value in dict(best["best_params"]).items():
+                if isinstance(value, str):
+                    try:
+                        value = eval(value, {"__builtins__": {}}, {})
+                    except Exception:
+                        pass
+                parsed_alt[key] = value
+            alt.set_params(**parsed_alt)
+            alt.fit(X_train, y_train)
+            cal = CalibratedClassifierCV(FrozenEstimator(alt), method="sigmoid")
+            cal.fit(X_val, y_val)
+            alt_pred = cal.predict(X_test)
+            payload["selection"]["calibrated_alternative"] = {
+                "model": best["model"],
+                "test_f1_macro": float(f1_score(y_test, alt_pred, average="macro")),
+                "test_accuracy": float(accuracy_score(y_test, alt_pred)),
+                "fitted_on": "validation split, refit on the full training split",
+            }
+            dump_json(payload, config.REPORTS / "final_model.json")
+            log.info("calibrated alternative %s -> test macro-F1 %.4f",
+                     best["model"], payload["selection"]["calibrated_alternative"]["test_f1_macro"])
+        except Exception as exc:            # never let the report block the build
+            log.warning("calibration of the alternative failed: %s", exc)
+
     log.info("winner %s | test accuracy %.4f macro-F1 %.4f AUC %.4f", name,
              metrics["accuracy"], metrics["f1_macro"], metrics["roc_auc_ovr_macro"])
 

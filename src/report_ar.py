@@ -4,7 +4,7 @@
 Every number is read from the files the pipeline produced (reports/*.json), so
 the document can never drift from the real results.
 
-    python -m src.report_ar   ->  reports/ML-Project-Arabic-Explainer.pdf
+    python -m src.report_ar   ->  Explainer/ML-Project-Arabic-Explainer.pdf
 """
 from __future__ import annotations
 
@@ -18,6 +18,16 @@ log = get_logger("report_ar")
 AR_LABEL = {"Positive": "إيجابي", "Neutral": "محايد", "Negative": "سلبي"}
 
 QUESTIONS = [
+    ("إيه الفرق بين شجرة ID3 وشجرة CART؟",
+     "CART بتقيس نقاء التقسيم بـGini، وID3 بتقيسه بالإنتروبي (كسب المعلومات). الفرق في مقياس "
+     "الاختيار مش في شكل الشجرة. ملاحظة أمانة لازم تقولها: sklearn مش بتنفّذ ID3 الأصلي (اللي "
+     "بيشتغل على صفات فئوية بس ومن غير تقليم)؛ اللي عندنا شجرة إنتروبي على فيتشرز رقمية، يعني "
+     "أقرب لـC4.5، والكود مكتوب فيه كده."),
+    ("إزاي عالجت عدم التوازن في Naive Bayes وKNN والـMLP؟",
+     "الموديلات دي مالها class_weight، فاستخدمنا RandomOverSampler جوّه الـpipeline نفسها، بين "
+     "الفيتشرز والموديل. وده اللي يخليها آمنة: في الـcross-validation البايبلاين بتتدرب على fold "
+     "التدريب بس، فالـoversampling مبيلمسش الـvalidation ولا الاختبار. النوت بوك بتطبع أعداد "
+     "الكلاسات قبل وبعد وتوضح إن fold الـvalidation متغيرش."),
     ("ليه اخترت الداتاست دي بالتحديد؟",
      "لأنها كبيرة وحقيقية وملخبطة: 568,454 مراجعة حقيقية من أمازون بين 1999 و2012، وبتنزّل من موقع جامعة "
      "ستانفورد من غير تسجيل دخول ولا API key. فيها كل المشاكل اللي المطلوب نتعامل معاها: HTML جوه النص، "
@@ -122,12 +132,12 @@ QUESTIONS = [
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm 20mm 16mm;
-        @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color:#64748b; }
+        @bottom-center { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color:#64748b; }
         @top-center { content: "Product Review Classifier - Helwan National University, Machine Learning, Fall 2026";
-                      font-size: 8pt; color:#94a3b8; } }
+                      font-family: "Noto Naskh Arabic", "DejaVu Sans", sans-serif; font-size: 8pt; color:#94a3b8; } }
 @page :first { @top-center { content: ""; } @bottom-center { content: ""; } }
 * { box-sizing: border-box; }
-body { font-family: "Noto Sans Arabic", "Noto Kufi Arabic", sans-serif; direction: rtl; text-align: right;
+body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif; direction: rtl; text-align: right;
        font-size: 10.5pt; line-height: 1.95; color: #1f2937; }
 h1 { font-size: 19pt; color: #1e3a8a; margin: 0 0 6px; line-height: 1.5; }
 h2 { font-size: 14pt; color: #1e3a8a; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #dbeafe; }
@@ -166,6 +176,11 @@ def build_html() -> str:
     clean = load_json(config.CLEANING_REPORT)
     sample = load_json(config.REPORTS / "sample_stats.json")
     baselines = {r["model"]: r for r in load_json(config.REPORTS / "baselines.json")}
+    from src import models as _models
+    LABEL = {k: v["label"] for k, v in _models.MODEL_SPECS.items()}
+
+    def label_of(name):
+        return LABEL.get(name, baselines.get(name, {}).get("label", name))
     tuning = {t["model"]: t for t in load_json(config.REPORTS / "tuning.json")}
     final = load_json(config.REPORTS / "final_model.json")
     lc_path = config.REPORTS / "learning_curve.json"
@@ -195,15 +210,19 @@ def build_html() -> str:
 
     tune_rows = []
     for name, tt in sorted(tuning.items(), key=lambda kv: -kv[1]["test"]["f1_macro"]):
-        before = baselines[name]["test"]["f1_macro"]
-        delta = tt["test"]["f1_macro"] - before
+        before = baselines.get(name, {}).get("test", {}).get("f1_macro")
         params = "، ".join("{}={}".format(k.split("__")[-1], v) for k, v in tt["best_params"].items())
+        if before is None:
+            before_txt, delta_txt = "-", "-"
+        else:
+            before_txt = f"{before:.4f}"
+            delta_txt = f"{tt['test']['f1_macro'] - before:+.4f}"
         tune_rows.append(
             "<tr><td>{}</td><td class='num'>{}</td><td class='num'>{:.4f}</td>"
-            "<td class='num'>{:.4f}</td><td class='num'>{:.4f}</td><td class='num'>{:+.4f}</td>"
+            "<td class='num'>{}</td><td class='num'>{:.4f}</td><td class='num'>{}</td>"
             "<td class='small'>{}</td></tr>".format(
-                esc(baselines[name]["label"]), tt["n_combinations"], tt["best_cv_f1_macro"],
-                before, tt["test"]["f1_macro"], delta, esc(params)))
+                esc(label_of(name)), tt["n_combinations"], tt["best_cv_f1_macro"],
+                before_txt, tt["test"]["f1_macro"], delta_txt, esc(params)))
     tuning_table = "\n".join(tune_rows)
 
     per_class = "".join(
@@ -248,7 +267,7 @@ def build_html() -> str:
         lc_html = """<p>منحنى التعلّم (نفس الموديل الفائز بأحجام تدريب مختلفة):
 <span class="en">{}</span>. المنحنى لسه بيطلع، يعني بيانات أكتر كانت هتفيد.</p>""".format(pairs)
 
-    tuned_names = "، ".join(esc(baselines[t["model"]]["label"]) for t in tuning.values())
+    tuned_names = "، ".join(esc(label_of(t["model"])) for t in tuning.values())
     n_combos = sum(t["n_combinations"] for t in tuning.values())
     n_fits = sum(t["n_fits"] for t in tuning.values())
 
@@ -266,7 +285,7 @@ def build_html() -> str:
     selection = final.get("selection", {})
     best_model_name = selection.get("best_by_metric", winner)
     best_val = selection.get("best_by_metric_val_f1", final["validation"]["f1_macro"])
-    best_test = baselines[best_model_name]["test"]["f1_macro"]
+    best_test = tuning[best_model_name]["test"]["f1_macro"] if best_model_name in tuning else baselines[best_model_name]["test"]["f1_macro"]
     calibrated = selection.get("calibrated_alternative", {})
     cal_f1 = calibrated.get("test_f1_macro", float("nan"))
     cal_cost = best_test - cal_f1 if calibrated else float("nan")
@@ -292,7 +311,7 @@ def build_html() -> str:
 <h2>١. الملخص في نصف صفحة</h2>
 <p>بنينا موديل بيقرأ نص مراجعة منتج ويصنّفها: <b>إيجابي</b> أو <b>محايد</b> أو <b>سلبي</b>.
 الداتا <span class="num">{raw:,}</span> مراجعة حقيقية، وبعد التنضيف فضلت
-<span class="num">{kept:,}</span> مراجعة. درّبنا كل موديلات التصنيف اللي درسناها (11 موديل)،
+<span class="num">{kept:,}</span> مراجعة. درّبنا كل موديلات التصنيف اللي درسناها (12 موديل، منهم شجرة <span class="en">ID3</span> بالإنتروبي)،
 وقارنّاهم على نفس البيانات بنفس التقسيم، وظبطنا كل واحد بـ<span class="en">GridSearchCV</span>،
 وقسنا النتايج بـ<span class="en">accuracy / precision / recall / F1 / ROC-AUC</span>.</p>
 <p>الفايز: <b>{winner}</b> بـ<span class="en">macro-F1 = {f1:.4f}</span>
@@ -302,6 +321,16 @@ def build_html() -> str:
 الموديل بيجيبه بـ<span class="en">recall = {rec_neu:.3f}</span> فقط،
 مقارنة بـ<span class="num">{rec_pos:.3f}</span> للإيجابي. ده مش عيب في الكود، ده نتيجة طبيعية
 لداتا فيها 7.56% محايد.</div>
+
+<div class="callout"><b>الموديلات الأربعة المطلوبة في الكورس:</b>
+<span class="en">Logistic Regression</span>، <span class="en">Naive Bayes</span>،
+<span class="en">SVM</span>، <span class="en">Decision Tree</span>. الأربعة مدربين ومتيونينج
+ومقارنين على نفس البيانات ونفس التقسيم، وفي جدول المقارنة كل واحد منهم معلّم بكلمة
+<span class="en">required</span>. أي موديل تاني في الجدول (<span class="en">ID3</span>،
+<span class="en">Random Forest</span>، <span class="en">Extra Trees</span>،
+<span class="en">Gradient Boosting</span>، <span class="en">HistGradientBoosting</span>،
+<span class="en">LightGBM</span>، <span class="en">KNN</span>، <span class="en">MLP</span>)
+زيادة عن المطلوب وبيتحسب <span class="en">bonus</span>.</div>
 
 <h2>٢. المحتويات</h2>
 <ol class="toc">
@@ -346,21 +375,21 @@ def build_html() -> str:
 <table>
 <tr><th>الخطوة</th><th>المشكلة</th><th>الرقم</th></tr>
 <tr><td>تحليل الملف</td><td>صيغة <span class="en">key: value</span> مش CSV</td>
-<td class="num">{raw:,} سجل، 0 سجل تالف</td></tr>
+<td><span class="num">{raw:,}</span> سجل، 0 سجل تالف</td></tr>
 <tr><td>وسوم HTML</td><td><span class="en">&lt;br /&gt;</span> جوه النص</td>
-<td class="num">{html_rows:,} مراجعة اتنضفت</td></tr>
+<td><span class="num">{html_rows:,}</span> مراجعة اتنضفت</td></tr>
 <tr><td>كيانات HTML</td><td><span class="en">&amp;amp; &amp;quot;</span></td>
 <td class="num">{html_ent:,}</td></tr>
 <tr><td>صفوف مكررة بالحرف</td><td>نفس المنتج والمستخدم والنص</td>
-<td class="num">{exact_dups:,} صف اتشال</td></tr>
+<td><span class="num">{exact_dups:,}</span> صف اتشال</td></tr>
 <tr><td>نص مكرر بين المنتجات</td><td>نفس المراجعة على منتج تاني (leakage)</td>
-<td class="num">{dups:,} صف اتشال</td></tr>
+<td><span class="num">{dups:,}</span> صف اتشال</td></tr>
 <tr><td>مراجعات قصيرة جداً</td><td>أقل من 3 كلمات</td>
-<td class="num">{short:,} (الداتا مفيهاش تقريباً نصوص قصيرة)</td></tr>
+<td><span class="num">{short:,}</span> (الداتا مفيهاش تقريباً نصوص قصيرة)</td></tr>
 <tr><td>فلتر اللغة</td><td>مراجعات بغير الإنجليزي</td>
-<td class="num">{nonen:,} (الداتا إنجليزي بنسبة تكاد تكون كاملة)</td></tr>
+<td><span class="num">{nonen:,}</span> (الداتا إنجليزي بنسبة تكاد تكون كاملة)</td></tr>
 <tr><td>قيم شاذة في الطول</td><td>مراجعات طويلة بشكل متطرف</td>
-<td class="num">{cap:,} فوق سقف 6,000 حرف</td></tr>
+<td><span class="num">{cap:,}</span> فوق سقف 6,000 حرف</td></tr>
 </table>
 <p><b>القيم الشاذة بالأرقام:</b> الوسيط <span class="num">{median}</span> حرف،
 <span class="en">Q1</span> = <span class="num">{q1}</span>، <span class="en">Q3</span> =
@@ -391,6 +420,13 @@ def build_html() -> str:
 سلبي <span class="num">{neg:,}</span> (<span class="num">{neg_pct}%</span>)، محايد
 <span class="num">{neu:,}</span> (<span class="num">{neu_pct}%</span>). النسبة
 <span class="num">{ratio}:1</span>.</p>
+<p><b>ملاحظة مهمة:</b> <span class="en">Naive Bayes</span> و<span class="en">KNN</span> و
+<span class="en">MLP</span> مالهمش <span class="en">class_weight</span>، فعوّضنا ده
+بالـ<span class="en">oversampling</span> جوه الـ<span class="en">pipeline</span>.
+جربناه على <span class="en">KNN</span> كمان وطلع مضر: <span class="en">macro-F1</span> نزل
+حوالي <span class="num">0.03</span> والدقة نزلت من <span class="num">0.80</span> لـ
+<span class="num">0.47</span>، لأن تكرار صفوف الأقلية بيخلي الأقلية تسيطر على كل حي. فـ
+<span class="en">KNN</span> رجع للتوزيع الطبيعي، والتجربة نفسها مكتوبة في التقرير مش مخفية.</p>
 <p>الحل: <span class="en">class_weight='balanced'</span> جوه الموديلات اللي بتدعمه، وأوزان عينة
 متوازنة للموديلات اللي مش بتدعمه (<span class="en">Gradient Boosting</span>)، والقياس بـ
 <span class="en">macro</span> مش <span class="en">weighted</span>.</p>
@@ -460,12 +496,15 @@ function</span>). وجربنا نعايره بـ<span class="en">sigmoid calibra
 <p>شبكة بحث (<span class="en">GridSearchCV</span>) بـ<span class="en">3-fold CV</span> على عينة
 <span class="num">35,765</span> مراجعة من التدريب، والاختيار بـ<span class="en">macro-F1</span>،
 وبعدها إعادة تدريب على كل بيانات التدريب (<span class="num">{train_rows:,}</span> مراجعة).</p>
-<div class="warn"><b>نطاق التيونينج (قرار لازم تعرفه):</b> ظبطنا أفضل <span class="num">{n_tuned}</span>
-موديل حسب <span class="en">validation macro-F1</span> ({tuned_names})، بـ
-<span class="num">{n_combos}</span> تركيبة × 3 folds = <span class="num">{n_fits}</span> عملية تدريب.
-السبب إن جهاز المشروع بـCPU واحد، وتيونينج الـ11 موديل كان هياخد أكتر من ساعتين. باقي الموديلات
-اتدربت واتقيّمت بنفس الطريقة بإعداداتها الأساسية، وموجودة كاملة في جدول المقارنة. القرار ده مكتوب
-في الـ<span class="en">README</span> وفي الكود نفسه.</div>
+<div class="warn"><b>نطاق التيونينج (قرار لازم تعرفه):</b> ظبطنا <b>كل</b> الموديلات
+(<span class="num">{n_tuned}</span> موديل)، كل واحد بشبكته، بـ<span class="num">{n_combos}</span>
+تركيبة × 3 folds = <span class="num">{n_fits}</span> عملية تدريب على عينة
+<span class="num">12,000</span> مراجعة من التدريب. الشبكات صغيرة والشبكة البحثية على عينة مش على
+الـ120 ألف، لأن الجهاز بـCPU واحد و2 جيجا: 12 شبكة × 3 folds على الداتا الكاملة مش هتخلص في وقت
+معقول. <b>بعد</b> البحث، كل موديل فايز بإعداداته اتعاد تدريبه على كل بيانات التدريب
+(<span class="num">{train_rows:,}</span> مراجعة) واتقيّم على الـvalidation والاختبار، فالأرقام في
+جدول المقارنة من الداتا الكاملة مش من العينة. زمن البحث لكل موديل متسجل في
+<span class="en">reports/tuning.json</span>.</div>
 <table><tr><th>الموديل</th><th>عدد التركيبات</th><th>أفضل CV F1</th><th>قبل</th><th>بعد</th>
 <th>الفرق</th><th>أفضل إعدادات</th></tr>
 {tuning_table}</table>
@@ -477,13 +516,13 @@ function</span>). وجربنا نعايره بـ<span class="en">sigmoid calibra
 <table>
 <tr><th>الميتريك</th><th>معناها</th><th>قراءتها عندنا</th></tr>
 <tr><td>Accuracy</td><td>نسبة التصنيف الصحيح من الكل</td>
-<td class="num">{acc:.4f} — رقم مضلل هنا لأن 78% إيجابي</td></tr>
+<td><span class="num">{acc:.4f}</span> — رقم مضلل هنا لأن 78% إيجابي</td></tr>
 <tr><td>Precision (macro)</td><td>لما قال الكلاس ده، كان صح قد إيه</td>
 <td class="num">{prec:.4f}</td></tr>
 <tr><td>Recall (macro)</td><td>من الحالات الحقيقية، لقى قد إيه</td>
-<td class="num">{rec:.4f} — الأهم في حالتنا</td></tr>
+<td><span class="num">{rec:.4f}</span> — الأهم في حالتنا</td></tr>
 <tr><td>F1 (macro)</td><td>توازن بين الاتنين، متوسط غير موزون</td>
-<td class="num">{f1:.4f} — الرقم الرئيسي</td></tr>
+<td><span class="num">{f1:.4f}</span> — الرقم الرئيسي</td></tr>
 <tr><td>F1 (weighted)</td><td>نفسه بس موزون بحجم الكلاس</td><td class="num">{f1w:.4f}</td></tr>
 <tr><td>ROC-AUC (macro, OvR)</td><td>قدرة الترتيب مهما كان الـthreshold</td>
 <td class="num">{auc:.4f}</td></tr>
@@ -525,7 +564,7 @@ function</span>). وجربنا نعايره بـ<span class="en">sigmoid calibra
 <li><b>دقيقة ١:</b> المشكلة والداتا — نص مليون مراجعة، ثلاث كلاسات، والكلاس المحايد 7.6% بس.
 اذكر رقم التكرارات ({dups:,}) لأنه بيوضح إنك بصيت في الداتا بجد.</li>
 <li><b>دقيقة ٢:</b> التنضيف والتمثيل — TF-IDF مع (1,2) وليه سبت الـstop words، وليه SVD لبعض
-الموديلات. ثم جدول المقارنة: 11 موديل، الفايز كذا بـmacro-F1 = {f1:.4f}.</li>
+الموديلات. ثم جدول المقارنة: 12 موديل كلهم متيونينج، الفايز كذا بـmacro-F1 = {f1:.4f}.</li>
 <li><b>دقيقة ٣:</b> التيونينج والميتريكس — إيه اللي اتغير، وليه macro-F1 مش accuracy، وأضعف نقطة
 (recall المحايد) وخطتك لتحسينها. اقفل بالـGUI وانت شغال قدامه.</li>
 </ol>
@@ -545,8 +584,8 @@ function</span>). وجربنا نعايره بـ<span class="en">sigmoid calibra
         pos=t["class_counts"]["Positive"], neg=t["class_counts"]["Negative"], neu=t["class_counts"]["Neutral"],
         pos_pct=t["class_share_pct"]["Positive"], neg_pct=t["class_share_pct"]["Negative"],
         neu_pct=t["class_share_pct"]["Neutral"], ratio=t["imbalance_ratio_majority_to_minority"],
-        winner=esc(winner), winner_label=esc(baselines[winner]["label"]),
-        best_label=esc(baselines[best_model_name]["label"]), best_val=best_val,
+        winner=esc(winner), winner_label=esc(label_of(winner)),
+        best_label=esc(label_of(best_model_name)), best_val=best_val,
         best_test=best_test, cal_f1=cal_f1, cal_cost=cal_cost,
         win_val=final["validation"]["f1_macro"],
         gap=abs(best_val - final["validation"]["f1_macro"]),
@@ -563,8 +602,10 @@ def main() -> None:
     from weasyprint import HTML
 
     html_text = build_html()
-    (config.REPORTS / "arabic_explainer.html").write_text(html_text, encoding="utf-8")
-    pdf_path = config.REPORTS / "ML-Project-Arabic-Explainer.pdf"
+    out = config.ROOT / "Explainer"
+    out.mkdir(exist_ok=True)
+    (out / "arabic_explainer.html").write_text(html_text, encoding="utf-8")
+    pdf_path = out / "ML-Project-Arabic-Explainer.pdf"
     HTML(string=html_text, base_url=str(config.ROOT)).write_pdf(str(pdf_path))
     log.info("wrote %s", pdf_path)
 

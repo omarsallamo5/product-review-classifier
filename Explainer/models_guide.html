@@ -1,0 +1,335 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm;
+        @bottom-center { content: counter(page) " / " counter(pages); font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color:#64748b; }
+        @top-center { content: "دليل الموديلات — Product Review Classifier — Machine Learning"; font-family: "Noto Naskh Arabic", "DejaVu Sans", sans-serif; font-size: 8pt; color:#94a3b8; } }
+@page :first { @top-center { content: ""; } @bottom-center { content: ""; } }
+* { box-sizing: border-box; }
+body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif; direction: rtl; text-align: right;
+       font-size: 10.4pt; line-height: 1.85; color: #1f2937; }
+h1 { font-size: 18pt; color: #1e3a8a; margin: 0 0 4px; }
+h2 { font-size: 13pt; color: #1e3a8a; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #dbeafe; }
+h3 { font-size: 11.5pt; color: #1e40af; margin: 12px 0 3px; }
+p { margin: 5px 0; }
+ul { margin: 4px 0; padding-right: 18px; }
+li { margin: 2px 0; }
+.en { direction: ltr; unicode-bidi: isolate; font-family: "DejaVu Sans", sans-serif; font-size: 9.4pt; }
+.num { direction: ltr; unicode-bidi: isolate; font-family: "DejaVu Sans", sans-serif; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 8.8pt; }
+th { background: #1e3a8a; color: white; padding: 5px 6px; font-weight: 600; }
+td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; }
+tr:nth-child(even) td { background: #f8fafc; }
+.req { color: #166534; font-weight: 700; }
+.bonus { color: #92400e; font-weight: 700; }
+.card { border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; background: #f8fafc; }
+.card .kv { font-size: 9.4pt; color: #334155; }
+.callout { background: #eff6ff; border-right: 4px solid #3b82f6; padding: 9px 13px; margin: 10px 0; border-radius: 6px; }
+.warn { background: #fff7ed; border-right: 4px solid #f97316; padding: 9px 13px; margin: 10px 0; border-radius: 6px; }
+.cover { text-align: center; padding-top: 40mm; }
+.cover h1 { font-size: 24pt; }
+.cover .sub { color: #475569; font-size: 11.5pt; margin-bottom: 26px; }
+.cover .box { display: inline-block; text-align: right; border: 1px solid #cbd5e1; border-radius: 10px;
+              padding: 12px 20px; color: #334155; font-size: 10pt; }
+.small { font-size: 9pt; color: #64748b; }
+.tag { font-size: 8.5pt; padding: 1px 7px; border-radius: 999px; }
+.tag-req { background: #dcfce7; color: #166534; }
+.tag-bonus { background: #fef3c7; color: #92400e; }
+</style></head><body>
+
+<div class="cover">
+  <div class="sub">Helwan National University — Faculty of Computers and Information Technology<br/>
+  Machine Learning — Fall 2026</div>
+  <h1>دليل الموديلات</h1>
+  <div class="sub">Models Guide — Product Review Classifier</div>
+  <div class="box">
+    <div>الداتاست: <span class="num">392,929</span> مراجعة بعد التنضيف</div>
+    <div>الموديلات: <span class="num">12</span> (أربعة مطلوبة + ثمانية إضافية)</div>
+    <div>عينة البحث: <span class="num">12,000</span> مراجعة، <span class="num">3</span> folds</div>
+    <div>الميتريك الأساسي: <span class="en">macro-F1</span></div>
+    <div>الفايز على مجموعة التحقق: <span class="en">SVM</span>
+      (<span class="num">0.7013</span>)</div>
+    <div>الموديل المنشور: <span class="en">Logistic Regression</span></div>
+  </div>
+  <p class="small" style="margin-top:22px">كل رقم في الملف ده مقروء من
+  <span class="en">reports/tuning.json</span> و <span class="en">reports/final_model.json</span>،
+  مش مكتوب بخط اليد.</p>
+</div>
+
+<h2>١. المقدمة</h2>
+<p>المشكلة: تصنيف نص مراجعة منتج إلى ثلاثة كلاسات — إيجابي، محايد، سلبي — على داتاست
+<span class="en">Amazon Fine Food Reviews</span>. بعد التنضيف فضل <span class="num">392,929</span>
+مراجعة، توزيعها <span class="num">77.94%</span> إيجابي و
+<span class="num">14.5%</span> سلبي و
+<span class="num">7.56%</span> محايد، فالمشكلة غير متوازنة والقياس
+المناسب هو <span class="en">macro-F1</span> مش الدقة وحدها. التقسيم
+<span class="num">70/15/15</span> للتدريب والتحقق والاختبار، والاختبار
+<span class="num">14,870</span> مراجعة لم يُستخدم في الاختيار.</p>
+<p>كل موديل اتدرب على نفس البيانات، واتيونينج بـ<span class="en">GridSearchCV</span> على عينة
+<span class="num">12,000</span> مراجعة من التدريب بـ<span class="num">3</span> folds،
+والميتريك هو <span class="en">macro-F1</span>. بعد البحث، أفضل إعدادات بتتعاد تدريبها على كل بيانات
+التدريب (<span class="num">119,849</span> مراجعة) وتتقاس على التحقق والاختبار. كل الأرقام
+في هذا الدليل من التشغيل الحقيقي.</p>
+
+<h2>٢. الموديلات الأربعة المطلوبة</h2>
+<p>الكورس بيطلب أربعة موديلات تحديداً: <span class="en">SVM</span>،
+<span class="en">Logistic Regression</span>، <span class="en">Naive Bayes</span>،
+<span class="en">Decision Trees</span>. الأربعة موجودين تحت بالتفصيل، وكل واحد بشرح ونتائجه.</p>
+
+<h3>2.1 آلة المتجهات الداعمة (SVM) <span class="tag tag-req">مطلوب</span></h3>
+<p><b>كيف يعمل:</b> يبحث عن الحد الفاصل اللي بيسيب أكبر هامش بين الكلاسات. في النص بنستخدم النسخة الخطية (<span class='en'>LinearSVC</span>) لأن الفضاء عالي الأبعاد (TF-IDF) بيتفصل خطياً أصلاً.</p>
+<p><b>ما يجيده:</b> أقوى موديل في المقارنة على النص: بيمسك الكلمات والعبارات اللي بتفرّق بين الكلاسات بكفاءة، والتنبؤ بيه سريع جداً.</p>
+<p><b>أين يفشل على نص زي هذا:</b> مش بيطلّع احتمالات (<span class='en'>predict_proba</span>)، فلو عايز تعرض ثقة للمستخدم لازم تعايره على بيانات إضافية، وده بيكلّف دقة. وكمان حساس لقيمة <span class='en'>C</span> ولازم عدد تكرارات أكبر عشان يتقارب على هذا الفضاء.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>C</span> = <span class='num'>0.1</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.7013</span>، وعلى الاختبار =
+  <span class="num">0.6979</span>، والدقة =
+  <span class="num">0.8697</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.9252</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">3</span> تركيبة × 3 folds =
+  <span class="num">9</span> عملية تدريب، زمن البحث
+  <span class="num">272</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">50</span> ثانية.</div>
+</div>
+<h3>2.2 الانحدار اللوجستي (Logistic Regression) <span class="tag tag-req">مطلوب</span></h3>
+<p><b>كيف يعمل:</b> موديل خطي بيحوّل مجموع أوزان الكلمات لاحتمال لكل كلاس بـ<span class='en'>softmax</span>. كل كلمة لها وزن، والوزن ده هو اللي بيتعلمه.</p>
+<p><b>ما يجيده:</b> سريع، مستقر، ومعاملاته مفهومة: تقدر تطلع أقوى الكلمات لكل كلاس. أداؤه قريب جداً من <span class='en'>SVM</span> مع إنه أبسط، وبيطلّع احتمالات أصلية.</p>
+<p><b>أين يفشل على نص زي هذا:</b> الحدود اللي بيرسمها خطية، فمش بيمسك التفاعلات المعقدة بين الكلمات من غير ما تضيفها بنفسك كـ<span class='en'>n-grams</span>.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>C</span> = <span class='num'>1.0</span>، <span class='en'>stop_words</span> = <span class='num'>None</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.6822</span>، وعلى الاختبار =
+  <span class="num">0.6868</span>، والدقة =
+  <span class="num">0.8355</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.9210</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">40</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">53</span> ثانية.</div>
+</div>
+<h3>2.3 مصنّف بايز الساذج (Naive Bayes) <span class="tag tag-req">مطلوب</span></h3>
+<p><b>كيف يعمل:</b> بيحسب لكل كلاس احتمالاً من حاصل ضرب احتمالات الكلمات، بافتراض إن الكلمات مستقلة عن بعضها. بنستخدم النسخة <span class='en'>Multinomial</span> لأنها المناسبة لعدّ الكلمات وTF-IDF غير السالب.</p>
+<p><b>ما يجيده:</b> أسرع موديل في المشروع كله، وبيطلع نتيجة معقولة بجهد قليل، وده بيخليه أساس مقارنة ممتاز. مع الـ<span class='en'>oversampling</span> اتقدم بشكل واضح.</p>
+<p><b>أين يفشل على نص زي هذا:</b> افتراض استقلال الكلمات غلط في اللغة: «not good» مش كلمتين مستقلتين. وده اللي بيفسّر إن دقته الكلية معقولة لكن <span class='en'>macro-F1</span> أقل من الخطيين.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>alpha</span> = <span class='num'>1.0</span>، <span class='en'>ngram_range</span> = <span class='num'>(1, 2)</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.6419</span>، وعلى الاختبار =
+  <span class="num">0.6446</span>، والدقة =
+  <span class="num">0.7921</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.9029</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">6</span> تركيبة × 3 folds =
+  <span class="num">18</span> عملية تدريب، زمن البحث
+  <span class="num">23</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">18</span> ثانية.</div>
+</div>
+<h3>2.4 شجرة القرار (CART) <span class="tag tag-req">مطلوب</span></h3>
+<p><b>كيف يعمل:</b> بيقسم البيانات على أسئلة متتالية (<span class='en'>feature &lt;= value</span>) وكل سؤال بيقلل عدم النقاء (<span class='en'>Gini</span>)، لحد ما يوصل لأوراق فيها الكلاس.</p>
+<p><b>ما يجيده:</b> أسهل موديل في الشرح، ومفيد كمرجع: لو شجرة بسيطة أداؤها قريب من موديل معقد، يبقى الإشارة مش معقدة.</p>
+<p><b>أين يفشل على نص زي هذا:</b> على النص بيفشل نسبياً: بعد <span class='en'>SVD</span> الأعمدة بقت أرقام مضغوطة مش كلمات، فالتقسيمات مش قابلة للتفسير، والشجرة بتحفظ ضوضاء التدريب بدل ما تتعلم الإشارة.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>max_depth</span> = <span class='num'>20</span>، <span class='en'>min_samples_leaf</span> = <span class='num'>40</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.4217</span>، وعلى الاختبار =
+  <span class="num">0.4177</span>، والدقة =
+  <span class="num">0.5431</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.7073</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">65</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">53</span> ثانية.</div>
+</div>
+
+<h2>٣. الموديلات الإضافية (bonus)</h2>
+<p>الثمانية دول زيادة عن المطلوب، وموجودين عشان المقارنة تكون كاملة: شجرة <span class="en">ID3</span>
+بالإنتروبي، غابة عشوائية، أشجار إضافية، تعزيز تدريجي كلاسيكي وبالهيستوجرام،
+<span class="en">LightGBM</span>، أقرب الجيران، وشبكة عصبية.</p>
+
+<h3>3.1 شجرة ID3 (بالإنتروبي) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> نفس فكرة الشجرة لكن بمعيار الإنتروبي (كسب المعلومات) بدل <span class='en'>Gini</span>. لازم تتقال الحقيقة: <span class='en'>sklearn</span> مش بتنفّذ <span class='en'>ID3</span> الأصلي (اللي بيشتغل على صفات فئوية ومن غير تقليم)، فاللي عندنا شجرة إنتروبي على أعمدة رقمية، يعني أقرب لـ<span class='en'>C4.5</span>.</p>
+<p><b>ما يجيده:</b> بيوضح الفرق بين مقياسي التقسيم، والأرقام بتقرب جداً من <span class='en'>CART</span>، وده استنتاج مفيد: المقياس مش هو الفرق الكبير هنا.</p>
+<p><b>أين يفشل على نص زي هذا:</b> نفس مشاكل الشجرة على النص، وزيادة: الإنتروبي بيميل لتقسيمات بأفرع كتير على الأعمدة المضغوطة.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>max_depth</span> = <span class='num'>20</span>، <span class='en'>min_samples_leaf</span> = <span class='num'>40</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.4159</span>، وعلى الاختبار =
+  <span class="num">0.4127</span>، والدقة =
+  <span class="num">0.5351</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.6993</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">68</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">60</span> ثانية.</div>
+</div>
+<h3>3.2 الغابة العشوائية (Random Forest) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> غابة من أشجار قرار، كل شجرة بتتدرب على عينة عشوائية من الصفوف والأعمدة، والقرار النهائي بالتصويت أو متوسط الاحتمالات.</p>
+<p><b>ما يجيده:</b> بيقلل مشكلة الشجرة الواحدة في الحفظ الزائد، وثابت أكتر على بيانات مختلفة.</p>
+<p><b>أين يفشل على نص زي هذا:</b> على النص المضغوط بـ<span class='en'>SVD</span> بيدفع تمن التعميم: كل شجرة بتشوف أعمدة قليلة، والإشارة النصية متوزعة على كتير منها، فأداؤه أقل من الخطي بواضح.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>max_features</span> = <span class='num'>0.05</span>، <span class='en'>min_samples_leaf</span> = <span class='num'>20</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5454</span>، وعلى الاختبار =
+  <span class="num">0.5459</span>، والدقة =
+  <span class="num">0.7804</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8371</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">145</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">140</span> ثانية.</div>
+</div>
+<h3>3.3 الأشجار الإضافية (Extra Trees) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> زي الغابة العشوائية لكن بيختار نقاط القطع عشوائياً بدل البحث عن الأفضل، فالتنويع أكبر والتدريب أسرع.</p>
+<p><b>ما يجيده:</b> أسرع من الغابة العشوائية وبيقلل التباين أكتر.</p>
+<p><b>أين يفشل على نص زي هذا:</b> التعميم الزيادة بيقلل الدقة على إشارة نصية ضعيفة أصلاً في كل عمود مضغوط.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>max_features</span> = <span class='num'>0.05</span>، <span class='en'>min_samples_leaf</span> = <span class='num'>20</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5526</span>، وعلى الاختبار =
+  <span class="num">0.5651</span>، والدقة =
+  <span class="num">0.7588</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8403</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">68</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">52</span> ثانية.</div>
+</div>
+<h3>3.4 التعزيز التدريجي الكلاسيكي (Gradient Boosting) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> أشجار بتتدرب بالتوالي، كل شجرة جديدة بتصحح أخطاء اللي قبلها بالاعتماد على التدرّج.</p>
+<p><b>ما يجيده:</b> قوي جداً على البيانات الجدولية الكثيفة، وده السبب في وجوده في المقارنة.</p>
+<p><b>أين يفشل على نص زي هذا:</b> على النص المضغوط بـ<span class='en'>SVD</span> بيكلّف وقت طويل مقابل نتيجة أقل من الخطي، وده درس في اختيار الموديل المناسب لنوع الإشارة.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>n_estimators</span> = <span class='num'>200</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5467</span>، وعلى الاختبار =
+  <span class="num">0.5534</span>، والدقة =
+  <span class="num">0.6972</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8514</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">2</span> تركيبة × 3 folds =
+  <span class="num">6</span> عملية تدريب، زمن البحث
+  <span class="num">95</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">229</span> ثانية.</div>
+</div>
+<h3>3.5 التعزيز بالهيستوجرام (HistGradientBoosting) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> نسخة حديثة من التعزيز التدريجي بتقسّم قيم الأعمدة لهيستوجرام، فبتدرب أسرع وبذاكرة أقل.</p>
+<p><b>ما يجيده:</b> أسرع بكتير من الكلاسيكي ونتيجته أفضل منه هنا، وده يوضح فايدة تحسين التنفيذ.</p>
+<p><b>أين يفشل على نص زي هذا:</b> لسه محدود بقدرة الأشجار على تمثيل إشارة نصية عالية الأبعاد.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>learning_rate</span> = <span class='num'>0.05</span>، <span class='en'>max_iter</span> = <span class='num'>200</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5715</span>، وعلى الاختبار =
+  <span class="num">0.5769</span>، والدقة =
+  <span class="num">0.7315</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8632</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">115</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">73</span> ثانية.</div>
+</div>
+<h3>3.6 لايت جي بي إم (LightGBM) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> تعزيز تدريجي بينمو الشجرة بالعرض (<span class='en'>leaf-wise</span>) بدل المستوى، فبيوصل لنفس العمق بعدد أوراق أقل.</p>
+<p><b>ما يجيده:</b> أفضل موديل من عائلة الأشجار في هذه المقارنة، وطبيعي لأنه الأحدث والأكفأ في التنفيذ.</p>
+<p><b>أين يفشل على نص زي هذا:</b> بيحتاج بيانات كفاية لكل ورقة، وده أقل مشكلة هنا، لكنه لسه أقل من الخطي على TF-IDF.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>learning_rate</span> = <span class='num'>0.1</span>، <span class='en'>n_estimators</span> = <span class='num'>600</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5896</span>، وعلى الاختبار =
+  <span class="num">0.5987</span>، والدقة =
+  <span class="num">0.7775</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8690</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">183</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">94</span> ثانية.</div>
+</div>
+<h3>3.7 أقرب الجيران (KNN) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> بيحفظ كل صفوف التدريب، وعند التنبؤ بيدور على أقرب <span class='en'>k</span> جيران وبياخد أغلبية كلاساتهم، مع ترجيح بالمسافة.</p>
+<p><b>ما يجيده:</b> مفيد كمرجع لأن مفيش فيه تدريب فعلي: أي نتيجة ضعيفة بتبقى بسبب الفضاء نفسه مش بسبب تدريب.</p>
+<p><b>أين يفشل على نص زي هذا:</b> على نص مضغوط بـ<span class='en'>SVD</span> بيعاني: المسافات في الأبعاد العالية بتتقارب، والتنبؤ غالي. وجرّبنا عليه <span class='en'>oversampling</span> فنزل أكتر، لأن الصفوف المكررة بقت تسيطر على كل حي.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>n_neighbors</span> = <span class='num'>25</span>، <span class='en'>n_components</span> = <span class='num'>50</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.4198</span>، وعلى الاختبار =
+  <span class="num">0.4339</span>، والدقة =
+  <span class="num">0.8008</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.7936</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">4</span> تركيبة × 3 folds =
+  <span class="num">12</span> عملية تدريب، زمن البحث
+  <span class="num">47</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">27</span> ثانية.</div>
+</div>
+<h3>3.8 الشبكة العصبية (MLP) <span class="tag tag-bonus">إضافي (bonus)</span></h3>
+<p><b>كيف يعمل:</b> شبكة بطبقة مخفية، بتتعلم تمثيلاً غير خطي للفيتشرز المضغوطة، وبتطلع احتمال لكل كلاس.</p>
+<p><b>ما يجيده:</b> قادرة على تمثيل تفاعلات غير خطية، وبالـ<span class='en'>oversampling</span> بقت أفضل من قبل بواضح.</p>
+<p><b>أين يفشل على نص زي هذا:</b> على 100 بُعد مضغوط مش عندها ما يكفي من الإشارة عشان تتفوق على الخطي، ووقت تدريبها أطول وحساسة للإعدادات.</p>
+<div class="card">
+  <div class="kv"><b>أفضل إعدادات من البحث:</b> <span class='en'>alpha</span> = <span class='num'>0.0001</span></div>
+  <div class="kv"><b>النتائج:</b> <span class="en">macro-F1</span> على الـ<span class="en">validation</span>
+  = <span class="num">0.5399</span>، وعلى الاختبار =
+  <span class="num">0.5454</span>، والدقة =
+  <span class="num">0.7169</span>، وقيمة <span class="en">ROC-AUC</span> =
+  <span class="num">0.8252</span></div>
+  <div class="kv"><b>التكلفة:</b> <span class="num">2</span> تركيبة × 3 folds =
+  <span class="num">6</span> عملية تدريب، زمن البحث
+  <span class="num">33</span> ثانية، وإعادة التدريب على كل بيانات التدريب
+  <span class="num">80</span> ثانية.</div>
+</div>
+
+<h2>٤. جدول المقارنة الكامل</h2>
+<table>
+<tr><th>الحالة</th><th>الموديل</th><th>Val macro-F1</th><th>Test macro-F1</th><th>Accuracy</th><th>زمن البحث (ث)</th></tr>
+<tr><td class='req'>مطلوب</td><td>آلة المتجهات الداعمة (SVM)</td><td class='num'>0.7013</td><td class='num'>0.6979</td><td class='num'>0.8697</td><td class='num'>272</td></tr>
+<tr><td class='req'>مطلوب</td><td>الانحدار اللوجستي (Logistic Regression)</td><td class='num'>0.6822</td><td class='num'>0.6868</td><td class='num'>0.8355</td><td class='num'>40</td></tr>
+<tr><td class='req'>مطلوب</td><td>مصنّف بايز الساذج (Naive Bayes)</td><td class='num'>0.6419</td><td class='num'>0.6446</td><td class='num'>0.7921</td><td class='num'>23</td></tr>
+<tr><td class='bonus'>إضافي</td><td>لايت جي بي إم (LightGBM)</td><td class='num'>0.5896</td><td class='num'>0.5987</td><td class='num'>0.7775</td><td class='num'>183</td></tr>
+<tr><td class='bonus'>إضافي</td><td>التعزيز بالهيستوجرام (HistGradientBoosting)</td><td class='num'>0.5715</td><td class='num'>0.5769</td><td class='num'>0.7315</td><td class='num'>115</td></tr>
+<tr><td class='bonus'>إضافي</td><td>الأشجار الإضافية (Extra Trees)</td><td class='num'>0.5526</td><td class='num'>0.5651</td><td class='num'>0.7588</td><td class='num'>68</td></tr>
+<tr><td class='bonus'>إضافي</td><td>التعزيز التدريجي الكلاسيكي (Gradient Boosting)</td><td class='num'>0.5467</td><td class='num'>0.5534</td><td class='num'>0.6972</td><td class='num'>95</td></tr>
+<tr><td class='bonus'>إضافي</td><td>الغابة العشوائية (Random Forest)</td><td class='num'>0.5454</td><td class='num'>0.5459</td><td class='num'>0.7804</td><td class='num'>145</td></tr>
+<tr><td class='bonus'>إضافي</td><td>الشبكة العصبية (MLP)</td><td class='num'>0.5399</td><td class='num'>0.5454</td><td class='num'>0.7169</td><td class='num'>33</td></tr>
+<tr><td class='req'>مطلوب</td><td>شجرة القرار (CART)</td><td class='num'>0.4217</td><td class='num'>0.4177</td><td class='num'>0.5431</td><td class='num'>65</td></tr>
+<tr><td class='bonus'>إضافي</td><td>أقرب الجيران (KNN)</td><td class='num'>0.4198</td><td class='num'>0.4339</td><td class='num'>0.8008</td><td class='num'>47</td></tr>
+<tr><td class='bonus'>إضافي</td><td>شجرة ID3 (بالإنتروبي)</td><td class='num'>0.4159</td><td class='num'>0.4127</td><td class='num'>0.5351</td><td class='num'>68</td></tr>
+</table>
+<p class="small">الترتيب تنازلي بـ<span class="en">validation macro-F1</span>. الاختبار مش مستخدم
+في الترتيب ولا في الاختيار.</p>
+
+<h2>٥. الحكم النهائي</h2>
+<p><b>الفايز على الـ<span class="en">validation</span>:</b>
+<span class="en">SVM</span> بـ<span class="num">0.7013</span>
+<span class="en">macro-F1</span>، وهو أعلى من كل الموديلات التانية.</p>
+<p><b>المنشور فعلاً:</b> <span class="en">Logistic Regression</span> بـ
+<span class="num">0.6822</span> على الـ<span class="en">validation</span>. السبب إن الواجهة
+(<span class="en">GUI</span>) بتعرض درجة ثقة، والـ<span class="en">SVM</span> الخطي مش بيطلّع
+احتمالات أصلية (<span class="en">predict_proba</span>)، فهو مش صالح للنشر من غير معايرة.
+الفرق بين الاتنين <span class="num">0.0192</span> لصالح
+<span class="en">SVM</span>.</p>
+<div class="warn"><b>المقايضة بصراحة:</b> لو المطلوب أعلى دقة تصنيف بس، الـ<span class="en">SVM</span>
+هو الاختيار. لكن المطلوب موديل بيشرح نفسه للمستخدم بثقة، فده بيستبعد الـ<span class="en">SVM</span>
+من غير معايرة. <b>ملاحظة:</b> بديل الـ<span class="en">SVM</span> المعاير (calibrated) اتحسب في
+تشغيل سابق لكنه <b>لم يُعَد قياسه في هذا التشغيل</b>، فمش منشور رقمه هنا؛ ذكره في التقرير كخيار
+للتجربة القادمة.</div>
+
+<h2>٦. إيه اللي الأرقام بتقوله</h2>
+<ul>
+<li><b>الخطي بيكسب على النص:</b> أفضل موديل خطي (<span class="num">0.7013</span>) أعلى من
+أفضل موديل من عائلة الأشجار (<span class="num">0.5896</span>). السبب إن TF-IDF بيدي إشارة
+موزعة على آلاف الأعمدة، والموديل الخطي بيوزن كل عمود لوحده بكفاءة، بينما الأشجار بتشتغل على أعمدة
+مضغوطة بـ<span class="en">SVD</span> وبتفقد التفاصيل وبتقسّم على قيم مش قابلة للتفسير.</li>
+<li><b>Naive Bayes اتحسن بالـ<span class="en">oversampling</span>:</b> وصل
+<span class="num">0.6419</span> بعد ما كان أضعف بكتير، لأن تكرار الكلاسات القليلة بيدّي الموديل
+فرصة يشوفها بدل ما يغلّب الإيجابي.</li>
+<li><b>KNN اتحسن؟ لأ، نزل:</b> <span class="num">0.4198</span> بعد التجربة. السبب إن الصفوف
+المكررة بقت هي الأقرب لكل نقطة، فالقرار بيتشوّه. الدرس: نفس العلاج مبيشتغلش مع كل موديل، والقياس
+هو اللي بيقول.</li>
+<li><b>الشبكة العصبية في النص المضغوط:</b> <span class="num">0.5399</span> — أقل من الخطي،
+لأن 100 بُعد مضغوط مش كفاية عشان الشبكة تبني تمثيلاً أفضل من وزن مباشر على TF-IDF.</li>
+<li><b>الدرس العام:</b> الفرق الحقيقي مش في «أقوى موديل»، لكن في <b>تمثيل البيانات</b>. نفس الموديل
+الخطي على TF-IDF بيهزم نماذج أحدث على أعمدة مضغوطة، وده اللي المفروض تقوله في المناقشة.</li>
+</ul>
+
+<p class="small">كل الأرقام: <span class="en">reports/tuning.json</span> (لكل موديل: أفضل إعدادات،
+نتيجة CV، نتيجة التحقق والاختبار، زمن البحث وإعادة التدريب)، و
+<span class="en">reports/tuning_summary.json</span> (حجم عينة البحث وعدد التركيبات)، و
+<span class="en">reports/final_model.json</span> (اختيار الموديل المنشور ونتائجه).</p>
+
+</body></html>

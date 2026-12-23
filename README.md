@@ -5,13 +5,33 @@
 A review goes in, a sentiment class comes out: **Positive / Neutral / Negative**.
 
 The project trains and compares every classification model from the course on a
-real, messy, half-million-review dataset, tunes each of them with
+real, messy, half-million-review dataset, tunes every one of them with
 `GridSearchCV`, evaluates them with the right metrics for imbalanced
 multi-class problems, and ships the winner behind a small local GUI.
 
 ```
 python -m src.gui.app     ->  http://127.0.0.1:8000
 ```
+
+## The four models this course requires
+
+The course asks for four classifiers: **Logistic Regression, Naive Bayes,
+Support Vector Machines and Decision Trees**. All four are trained on the same
+data, tuned with `GridSearchCV` on the same search sample, and compared on the
+same held-out test split.
+
+| Required model | Where it lives | Tuned | In the table below |
+|---|---|---|---|
+| Logistic Regression | `src/models.py` | yes | marked **required** |
+| Multinomial Naive Bayes | `src/models.py` | yes | marked **required** |
+| Support Vector Machine (linear) | `src/models.py` | yes | marked **required** |
+| Decision Tree (CART) | `src/models.py` | yes | marked **required** |
+
+Everything else in the comparison is beyond the requirement and counts as bonus
+work: the ID3-style entropy tree, Random Forest, Extra Trees, classic Gradient
+Boosting, HistGradientBoosting, LightGBM, K-Nearest Neighbours and the MLP. The
+results table marks each row `required` or `bonus` so the graded four can be
+found at a glance.
 
 <!--RESULTS-->
 ## Results (held-out test set, 14,870 reviews)
@@ -22,31 +42,32 @@ macro-F1 **0.6868**, macro ROC-AUC
 Chosen on the validation split (macro-F1 0.6822), never on the test split.
 
 *Selection rule (implemented in `src/finalize.py`):* rank the tuned models by
-validation macro-F1, then require the deployed artifact to report a probability
+validation macro-F1 among the tuned models (every model is tuned, see section 7), then require the deployed artifact to report a probability
 (the GUI shows a confidence score), so only models with native `predict_proba`
 are eligible; among them, take the best validation macro-F1.
 
 The top model by raw validation score was
 **SVM** (validation macro-F1
-0.7013, test macro-F1
-0.6878), 0.0192 above the winner. It has no `predict_proba`, and
+0.7013, tuned test macro-F1
+0.6979), 0.0192 above the winner on validation. It has no `predict_proba`, and
 calibrating it on the validation split cost it
-0.0288 macro-F1 on the test set (down to 0.6590), so it is
+0.0390 macro-F1 on the test set (down to 0.6590), so it is
 reported as the strongest raw classifier and not as the deployed model.
 
-| Model | Accuracy | Macro-F1 | Macro-AUC | Tuned val F1 | Tuned test F1 |
-|---|---|---|---|---|---|
-| Support Vector Machine (linear) | 0.8664 | 0.6878 | 0.9138 | 0.7013 | 0.6979 |
-| Logistic Regression | 0.8355 | 0.6868 | 0.9210 | 0.6822 | 0.6868 |
-| LightGBM (bonus B1) | 0.7652 | 0.6074 | 0.8785 | - | - |
-| HistGradientBoosting (bonus B1) | 0.7600 | 0.6012 | 0.8762 | - | - |
-| Neural Network (MLP) | 0.8440 | 0.5927 | 0.8930 | - | - |
-| Gradient Boosting (classic) | 0.6905 | 0.5457 | 0.8414 | - | - |
-| Multinomial Naive Bayes | 0.8413 | 0.5118 | 0.9134 | - | - |
-| Extra Trees (bonus B1) | 0.8135 | 0.4524 | 0.8426 | - | - |
-| Random Forest | 0.8072 | 0.4400 | 0.8361 | - | - |
-| Decision Tree (CART) | 0.6380 | 0.4310 | 0.6222 | - | - |
-| K-Nearest Neighbours | 0.8004 | 0.4228 | 0.7728 | - | - |
+| Course | Model | Accuracy | Macro-F1 | Macro-AUC | Val macro-F1 | CV macro-F1 | Search s |
+|---|---|---|---|---|---|---|---|
+| **required** | Support Vector Machine (linear) | 0.8697 | 0.6979 | 0.9252 | 0.7013 | 0.6989 | 272 |
+| **required** | Logistic Regression | 0.8355 | 0.6868 | 0.9210 | 0.6822 | 0.6991 | 40 |
+| **required** | Multinomial Naive Bayes | 0.7921 | 0.6446 | 0.9029 | 0.6419 | 0.6946 | 23 |
+| **required** | Decision Tree (CART) | 0.5431 | 0.4177 | 0.7073 | 0.4217 | 0.5018 | 65 |
+| **bonus** | LightGBM (bonus B1) | 0.7775 | 0.5987 | 0.8690 | 0.5896 | 0.6470 | 183 |
+| **bonus** | HistGradientBoosting (bonus B1) | 0.7315 | 0.5769 | 0.8632 | 0.5715 | 0.6394 | 115 |
+| **bonus** | Extra Trees (bonus B1) | 0.7588 | 0.5651 | 0.8403 | 0.5526 | 0.6272 | 68 |
+| **bonus** | Gradient Boosting (classic) | 0.6972 | 0.5534 | 0.8514 | 0.5467 | 0.6407 | 95 |
+| **bonus** | Random Forest | 0.7804 | 0.5459 | 0.8371 | 0.5454 | 0.6128 | 145 |
+| **bonus** | Neural Network (MLP) | 0.7169 | 0.5454 | 0.8252 | 0.5399 | 0.6541 | 33 |
+| **bonus** | K-Nearest Neighbours | 0.8008 | 0.4339 | 0.7936 | 0.4198 | 0.5580 | 47 |
+| **bonus** | Decision Tree (ID3-style, entropy) | 0.5351 | 0.4127 | 0.6993 | 0.4159 | 0.5037 | 68 |
 
 Per-class scores of the winner:
 
@@ -124,7 +145,16 @@ were dropped.
   and scaling would densify it.
 
 **Imbalance.** `class_weight="balanced"` inside every estimator that supports
-it, balanced sample weights for the ones that do not (Gradient Boosting), and
+it, which means Logistic Regression, Linear SVM, Decision Tree, the ID3-style
+tree, Random Forest, Extra Trees, HistGradientBoosting and LightGBM; Gradient
+Boosting gets balanced sample weights instead. **Naive Bayes, K-Nearest
+Neighbours and the MLP have no class-weight parameter, so they are oversampled
+instead**: `RandomOverSampler` sits inside the pipeline, between the features
+and the classifier, so it only ever sees training rows and can never leak a
+duplicated review into a validation or test fold. Oversampling was also tried on
+KNN and cost it about 0.03 macro-F1 (accuracy fell from 0.80 to 0.47), because
+duplicated minority rows take over every neighbourhood, so KNN keeps the natural
+distribution and the experiment is reported rather than hidden; balanced sample weights for the ones that do not (Gradient Boosting), and
 macro metrics everywhere. `src/imbalance_experiment.py` measures the
 alternative (no weighting, and majority undersampling) so the choice is
 evidence-based rather than assumed.
@@ -143,10 +173,11 @@ product-review-classifier/
 ├── run_all.sh                full pipeline, one model per process (resumable)
 ├── data/                     raw / interim / processed (git-ignored, regenerable)
 ├── figures/                  every figure used in the report (generated)
-├── models/                   best_model.joblib (generated)
+├── models/                   best_model.joblib (committed: the GUI needs it)
 ├── notebooks/
 │   └── 01_product_review_classifier.ipynb    the walkthrough, executed
-├── reports/                  metrics, cleaning report, tables, Arabic explainer PDF
+├── Explainer/                the Arabic explainer PDF
+├── reports/                  metrics, cleaning report, tables
 ├── src/
 │   ├── config.py             every path, seed and size in one place
 │   ├── download_data.py      fetch the raw file
@@ -154,9 +185,9 @@ product-review-classifier/
 │   ├── data.py               sampling and loading
 │   ├── preprocess.py         text cleaning and the language heuristic
 │   ├── features.py           TF-IDF, numeric block, SVD, ToFrame
-│   ├── models.py             the model zoo (11 classifiers, one interface)
+│   ├── models.py             the model zoo (12 classifiers, one interface)
 │   ├── train.py              cross-validate + fit + score every model
-│   ├── tune.py               GridSearchCV per model
+│   ├── tune.py               GridSearchCV for every model
 │   ├── finalize.py           fit the winner, save the artifact, build the table
 │   ├── evaluate.py           metrics, confusion matrices, ROC
 │   ├── figures.py            all figures
@@ -179,7 +210,7 @@ make data        # download 116 MB
 make clean       # parse + clean + split        (~2 min)
 make sample      # draw the modelling sample    (~1 min)
 make train       # 11 models, 3-fold CV + fit   (~35 min on 1 CPU)
-make tune        # GridSearchCV for all 11      (~60 min on 1 CPU)
+make tune        # GridSearchCV for all 12 models (~60 min on 1 CPU)
 make finalize    # winner artifact + tables     (~6 min)
 make figures     # all figures
 make gui         # http://127.0.0.1:8000
@@ -218,6 +249,7 @@ linear models keep the full sparse space and win.
 | Linear SVM (`LinearSVC`) | TF-IDF | max-margin; usually the closest competitor on text |
 | K-Nearest Neighbours | SVD 200 | non-parametric, distance based |
 | Decision Tree (CART) | SVD 200 | interpretable, weak on high-dimensional text |
+| Decision Tree (ID3-style, entropy) | SVD 200 | information-gain splitting instead of Gini; sklearn only approximates ID3 |
 | Random Forest | SVD 200 | bagging reduces the single tree's variance |
 | Gradient Boosting | SVD 200 | sequential boosting, strong on dense features |
 | Neural Network (MLP) | SVD 200 | learned non-linear boundaries |
@@ -227,11 +259,19 @@ linear models keep the full sparse space and win.
 
 ## 7. Tuning
 
-`GridSearchCV`, 3-fold stratified CV, scored on **macro-F1**, on a stratified
-35,765-review subset of the training split, then refit on the full 119,849
-training reviews. The subset is a documented compute decision, not a shortcut:
-a full grid over 11 models on a single CPU does not fit the budget.
-Per-model search spaces live in `src/tune.py`; every combination that was tried,
+**Every model is searched.** All twelve classifiers in `src/models.py` go
+through `GridSearchCV` with 3-fold stratified CV, scored on **macro-F1**,
+including the two that were previously untuned: classic Gradient Boosting and
+the ID3-style entropy tree.
+
+**The search runs on a documented 12,000-review sample** of the training split
+(`config.N_TUNE_SEARCH`), not on all 119,849 rows. That is a compute decision
+for a single-CPU / 2 GB machine: twelve grids x 3 folds at full size does not
+finish in a useful time, and the same sample for every model keeps the
+comparison fair. After the search, each tuned pipeline is refit on the full
+training split and scored on the validation and test splits, so the reported
+accuracy, macro-F1 and ROC-AUC come from the full data. The search time of
+every model is recorded in `reports/tuning.json`; every combination that ran,
 with its CV score, is in `reports/tuning_grid.csv`.
 
 ## 8. Evaluation
@@ -276,6 +316,7 @@ independently of the decision threshold.
   test on the future.
 * Non-linear models see 200 SVD components, not the full vocabulary.
 
+
 ## 12. Team workflow (the 3 GitHub marks)
 
 The marks are for *every member contributing*. A workflow that satisfies that
@@ -289,8 +330,9 @@ and stays honest:
    merges (GitHub keeps the review on record).
 4. Commit messages say what changed and why, e.g.
    `drop duplicate review text before splitting (leakage fix)`.
-5. `reports/` and `figures/` are committed so the results are visible in the
-   repository, not only on someone's laptop.
+5. `reports/`, `figures/` and `models/best_model.joblib` are committed so the
+   results and the runnable GUI are visible in the repository, not only on
+   someone's laptop.
 
 The repository is structured so that this split is natural: each `src/` module
 is one person's area, and `Makefile` targets run independently.

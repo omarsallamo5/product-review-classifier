@@ -1,13 +1,14 @@
-| Model | Accuracy | Macro-F1 | Macro-AUC | Tuned val F1 | Tuned test F1 |
-|---|---|---|---|---|---|
-| Support Vector Machine (linear) | 0.8664 | 0.6878 | 0.9138 | 0.7013 | 0.6979 |
-| Logistic Regression | 0.8355 | 0.6868 | 0.9210 | 0.6822 | 0.6868 |
-| LightGBM (bonus B1) | 0.7652 | 0.6074 | 0.8785 | - | - |
-| HistGradientBoosting (bonus B1) | 0.7600 | 0.6012 | 0.8762 | - | - |
-| Neural Network (MLP) | 0.8440 | 0.5927 | 0.8930 | - | - |
-| Gradient Boosting (classic) | 0.6905 | 0.5457 | 0.8414 | - | - |
-| Multinomial Naive Bayes | 0.8413 | 0.5118 | 0.9134 | - | - |
-| Extra Trees (bonus B1) | 0.8135 | 0.4524 | 0.8426 | - | - |
-| Random Forest | 0.8072 | 0.4400 | 0.8361 | - | - |
-| Decision Tree (CART) | 0.6380 | 0.4310 | 0.6222 | - | - |
-| K-Nearest Neighbours | 0.8004 | 0.4228 | 0.7728 | - | - |
+| Course | Model | Accuracy | Macro-F1 | Macro-AUC | Val macro-F1 | CV macro-F1 | Search s |
+|---|---|---|---|---|---|---|---|
+| **required** | Support Vector Machine (linear) | 0.8697 | 0.6979 | 0.9252 | 0.7013 | 0.6989 | 272 |
+| **required** | Logistic Regression | 0.8355 | 0.6868 | 0.9210 | 0.6822 | 0.6991 | 40 |
+| **required** | Multinomial Naive Bayes | 0.7921 | 0.6446 | 0.9029 | 0.6419 | 0.6946 | 23 |
+| **required** | Decision Tree (CART) | 0.5431 | 0.4177 | 0.7073 | 0.4217 | 0.5018 | 65 |
+| **bonus** | LightGBM (bonus B1) | 0.7775 | 0.5987 | 0.8690 | 0.5896 | 0.6470 | 183 |
+| **bonus** | HistGradientBoosting (bonus B1) | 0.7315 | 0.5769 | 0.8632 | 0.5715 | 0.6394 | 115 |
+| **bonus** | Extra Trees (bonus B1) | 0.7588 | 0.5651 | 0.8403 | 0.5526 | 0.6272 | 68 |
+| **bonus** | Gradient Boosting (classic) | 0.6972 | 0.5534 | 0.8514 | 0.5467 | 0.6407 | 95 |
+| **bonus** | Random Forest | 0.7804 | 0.5459 | 0.8371 | 0.5454 | 0.6128 | 145 |
+| **bonus** | Neural Network (MLP) | 0.7169 | 0.5454 | 0.8252 | 0.5399 | 0.6541 | 33 |
+| **bonus** | K-Nearest Neighbours | 0.8008 | 0.4339 | 0.7936 | 0.4198 | 0.5580 | 47 |
+| **bonus** | Decision Tree (ID3-style, entropy) | 0.5351 | 0.4127 | 0.6993 | 0.4159 | 0.5037 | 68 |
