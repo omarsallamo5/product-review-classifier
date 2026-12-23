@@ -3,8 +3,7 @@ data/raw/*
 data/interim/*
 data/processed/*
 !data/**/.gitkeep
-# models/best_model.joblib is committed on purpose: the GUI loads it, and a
-# clone that has to retrain for two hours is not a working demo.
+models/*.joblib
 
 # python
 __pycache__/
@@ -18,3 +17,4 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+'ndata/

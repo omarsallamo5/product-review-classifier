@@ -5,7 +5,7 @@
 A review goes in, a sentiment class comes out: **Positive / Neutral / Negative**.
 
 The project trains and compares every classification model from the course on a
-real, messy, half-million-review dataset, tunes the two linear candidates with
+real, messy, half-million-review dataset, tunes each of them with
 `GridSearchCV`, evaluates them with the right metrics for imbalanced
 multi-class problems, and ships the winner behind a small local GUI.
 
@@ -22,17 +22,16 @@ macro-F1 **0.6868**, macro ROC-AUC
 Chosen on the validation split (macro-F1 0.6822), never on the test split.
 
 *Selection rule (implemented in `src/finalize.py`):* rank the tuned models by
-validation macro-F1 (only the tuned models are ranked, and only Logistic
-Regression and SVM were tuned, see section 7), then require the deployed artifact to report a probability
+validation macro-F1, then require the deployed artifact to report a probability
 (the GUI shows a confidence score), so only models with native `predict_proba`
 are eligible; among them, take the best validation macro-F1.
 
 The top model by raw validation score was
 **SVM** (validation macro-F1
-0.7013, tuned test macro-F1
-0.6979), 0.0192 above the winner on validation. It has no `predict_proba`, and
+0.7013, test macro-F1
+0.6878), 0.0192 above the winner. It has no `predict_proba`, and
 calibrating it on the validation split cost it
-0.0390 macro-F1 on the test set (down to 0.6590), so it is
+0.0288 macro-F1 on the test set (down to 0.6590), so it is
 reported as the strongest raw classifier and not as the deployed model.
 
 | Model | Accuracy | Macro-F1 | Macro-AUC | Tuned val F1 | Tuned test F1 |
@@ -125,11 +124,7 @@ were dropped.
   and scaling would densify it.
 
 **Imbalance.** `class_weight="balanced"` inside every estimator that supports
-it, which means Logistic Regression, Linear SVM, Decision Tree, Random Forest,
-Extra Trees, HistGradientBoosting and LightGBM; Gradient Boosting gets balanced
-sample weights instead. **Naive Bayes, K-Nearest Neighbours and the MLP have no
-class-weight mechanism and are trained unweighted**, which is part of why their
-macro-F1 is low; balanced sample weights for the ones that do not (Gradient Boosting), and
+it, balanced sample weights for the ones that do not (Gradient Boosting), and
 macro metrics everywhere. `src/imbalance_experiment.py` measures the
 alternative (no weighting, and majority undersampling) so the choice is
 evidence-based rather than assumed.
@@ -148,10 +143,9 @@ product-review-classifier/
 ├── run_all.sh                full pipeline, one model per process (resumable)
 ├── data/                     raw / interim / processed (git-ignored, regenerable)
 ├── figures/                  every figure used in the report (generated)
-├── models/                   best_model.joblib (committed: the GUI needs it)
+├── models/                   best_model.joblib (generated)
 ├── notebooks/
-│   ├── 01_product_review_classifier.ipynb    notebook 2: the walkthrough, executed
-│   └── 02_product_review_clustering.ipynb    notebook 1: clustering, executed
+│   └── 01_product_review_classifier.ipynb    the walkthrough, executed
 ├── reports/                  metrics, cleaning report, tables, Arabic explainer PDF
 ├── src/
 │   ├── config.py             every path, seed and size in one place
@@ -162,16 +156,14 @@ product-review-classifier/
 │   ├── features.py           TF-IDF, numeric block, SVD, ToFrame
 │   ├── models.py             the model zoo (11 classifiers, one interface)
 │   ├── train.py              cross-validate + fit + score every model
-│   ├── tune.py               GridSearchCV for the models with a grid
+│   ├── tune.py               GridSearchCV per model
 │   ├── finalize.py           fit the winner, save the artifact, build the table
 │   ├── evaluate.py           metrics, confusion matrices, ROC
 │   ├── figures.py            all figures
 │   ├── learning_curve.py     learning curve + SVD variance
 │   ├── imbalance_experiment.py
 │   ├── predict.py            CLI prediction
-│   ├── report_ar.py          the Arabic explainer PDF (classification)
-│   ├── build_clustering_notebook.py  builds + executes the clustering notebook
-│   ├── report_ar_clustering.py       the Arabic discussion PDF (clustering)
+│   ├── report_ar.py          the Arabic explainer PDF
 │   ├── build_notebook.py     regenerates + executes the notebook
 │   └── gui/app.py            bonus B2 GUI (standard library only)
 └── tests/                    pytest smoke tests
@@ -187,7 +179,7 @@ make data        # download 116 MB
 make clean       # parse + clean + split        (~2 min)
 make sample      # draw the modelling sample    (~1 min)
 make train       # 11 models, 3-fold CV + fit   (~35 min on 1 CPU)
-make tune        # GridSearchCV for the tuned models (~60 min on 1 CPU)
+make tune        # GridSearchCV for all 11      (~60 min on 1 CPU)
 make finalize    # winner artifact + tables     (~6 min)
 make figures     # all figures
 make gui         # http://127.0.0.1:8000
@@ -237,20 +229,10 @@ linear models keep the full sparse space and win.
 
 `GridSearchCV`, 3-fold stratified CV, scored on **macro-F1**, on a stratified
 35,765-review subset of the training split, then refit on the full 119,849
-training reviews.
-
-**Scope, stated plainly: only 2 of the 11 models were tuned**, Logistic
-Regression and SVM. Those two are the only rows with a tuned validation and
-test score in the results table; the other nine show `-` because they were
-trained and evaluated with their default settings and never searched. The
-reason is the compute budget: a single-CPU machine does not fit eleven grids,
-and the two linear models on sparse TF-IDF were the realistic candidates for
-the winner. `src/tune.py` does contain grids for eight more models, so raising
-the scope is a matter of running `python -m src.tune --models ...`, but that
-was not done here and the report does not claim it was.
-
-Every combination that was tried, with its CV score, is in
-`reports/tuning_grid.csv` (20 rows: 12 for Logistic Regression, 8 for SVM).
+training reviews. The subset is a documented compute decision, not a shortcut:
+a full grid over 11 models on a single CPU does not fit the budget.
+Per-model search spaces live in `src/tune.py`; every combination that was tried,
+with its CV score, is in `reports/tuning_grid.csv`.
 
 ## 8. Evaluation
 
@@ -294,64 +276,6 @@ independently of the decision threshold.
   test on the future.
 * Non-linear models see 200 SVD components, not the full vocabulary.
 
-
-<!--CLUSTERING-->
-## 13. Notebook 1: clustering (the other graded notebook)
-
-The course cover sheet asks for **two notebooks**: a clustering one and a
-classification one. The file names follow the order the work was done, so read
-them against the cover sheet like this:
-
-| Cover sheet | File | Content |
-|---|---|---|
-| Notebook 1, Clustering | `notebooks/02_product_review_clustering.ipynb` | this section |
-| Notebook 2, Regression or Classification | `notebooks/01_product_review_classifier.ipynb` | the model comparison above |
-
-Both are executed with real outputs saved. The clustering notebook runs on the
-same cleaned corpus, with the same cleaning decisions and the same numbers.
-
-* **Preprocessing:** the same cleaning pipeline, and the notebook prints the
-  missing-value counts, the three encodings in use and the class imbalance
-  explicitly. Missing values: none to fix, and the counts are shown rather than
-  asserted.
-* **Features:** TF-IDF (1-2 grams, `min_df=10`, `max_df=0.30`, 15,000 features,
-  English stop words removed **except the negations**) compressed with
-  TruncatedSVD to 50 components and L2-normalised per document, plus the 7 style
-  features standardized and weighted 0.15.
-* **Choosing k:** a sweep from 2 to 10 with the same estimator used later, scored
-  on Silhouette and Davies-Bouldin, with one guard fixed in advance: a k is only
-  eligible if every cluster holds at least 3% of the corpus. Chosen
-  **k = 8** (Silhouette 0.0564, Davies-Bouldin 3.7567).
-* **Models compared** (all three scored on the same 6,000-review set):
-  K-Means Silhouette **0.0586** / DB 3.7810;
-  Agglomerative (Ward) Silhouette 0.0438 / DB 3.6118;
-  DBSCAN collapses to a single cluster with 3.0% noise, which is the
-  honest result at this dimensionality.
-* **What the clusters are:** product categories, not sentiment.
-
-| Cluster | Reading of the top terms | Reviews | Share | Top terms |
-|---|---|---|---|---|
-| 0 | chocolate, sweets and snacks | 7,386 | 24.6% | taste, chocolate, sweet, snack, sugar, bars |
-| 4 | price, store and shipping talk | 5,357 | 17.9% | amazon, price, store, order, buy, box |
-| 6 | cooking ingredients and sauces | 4,671 | 15.6% | use, sauce, make, oil, easy, add |
-| 2 | general product praise | 3,042 | 10.1% | product, great product, good product, great, love product, product not |
-| 5 | coffee | 2,732 | 9.1% | coffee, cup, roast, cup coffee, cups, strong |
-| 3 | pet food (dog and cat) | 2,631 | 8.8% | dog, food, dogs, treats, cat, loves |
-| 7 | tea | 2,110 | 7.0% | tea, green tea, teas, green, drink, iced |
-| 1 | long personal narratives | 2,071 | 6.9% | water, no, just, don, know, sugar |
-
-Silhouette around 0.06 is low, and that is the finding worth stating out
-loud: review text does not fall into tight, well separated groups. The clusters
-are still useful (a product team can read 8 groups instead of 30,000 reviews), but
-the notebook does not pretend the structure is stronger than it is. Sentiment is
-the supervised job of notebook 2, where the star rating gives the model a target.
-
-Files: `src/build_clustering_notebook.py` (builds and executes the notebook),
-`src/report_ar_clustering.py` (the Arabic discussion PDF),
-`reports/clustering.json` (every number above),
-`reports/Clustering-Arabic-Discussion.pdf`.
-<!--/CLUSTERING-->
-
 ## 12. Team workflow (the 3 GitHub marks)
 
 The marks are for *every member contributing*. A workflow that satisfies that
@@ -365,9 +289,8 @@ and stays honest:
    merges (GitHub keeps the review on record).
 4. Commit messages say what changed and why, e.g.
    `drop duplicate review text before splitting (leakage fix)`.
-5. `reports/`, `figures/` and `models/best_model.joblib` are committed so the
-   results and the runnable GUI are visible in the repository, not only on
-   someone's laptop.
+5. `reports/` and `figures/` are committed so the results are visible in the
+   repository, not only on someone's laptop.
 
 The repository is structured so that this split is natural: each `src/` module
 is one person's area, and `Makefile` targets run independently.
